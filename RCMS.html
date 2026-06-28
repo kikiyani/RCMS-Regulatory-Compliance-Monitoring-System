@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RCMS — Regulatory Compliance Monitoring System | SBP Banking Sector</title>
+</head>
+<body style="margin:20px;background:#f0f4f8;font-family:sans-serif">
+<h1 style="text-align:center; color:#1e3a8a;">RCMS</h1>
+<h2 class="sr-only" style="text-align:center; color:#0f766e;">
+  A KRI-Based Regulatory Compliance Monitoring System for Pakistan's Banking Sector
+</h2>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;600;700&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d1b2a;--navy2:#1a2d42;--navy3:#243750;
+  --steel:#3a6186;--sky:#5b9bd5;--ice:#e8f4fd;
+  --green:#1d7a4e;--green-bg:#e6f7ee;
+  --amber:#c17f00;--amber-bg:#fff8e6;
+  --red:#b83232;--red-bg:#fdf0f0;
+  --crit:#8b1a1a;--crit-bg:#fce8e8;
+  --mid:#5a6a7a;--light:#f4f7fb;--border:#d0dbe8;
+  --font-head:'Syne',sans-serif;--font-mono:'IBM Plex Mono',monospace;
+}
+
+body{font-family:var(--font-head);background:transparent;color:var(--navy);padding:0}
+
+.tool-wrap{background:var(--light);border-radius:16px;overflow:hidden;border:1px solid var(--border)}
+
+.header-bar{background:var(--navy);padding:18px 24px;display:flex;align-items:center;justify-content:space-between}
+.header-bar .logo{font-size:11px;font-family:var(--font-mono);color:#7baed4;letter-spacing:2px;text-transform:uppercase}
+.header-bar h1{font-size:15px;font-weight:700;color:#fff;letter-spacing:.5px}
+.header-bar .badge{font-family:var(--font-mono);font-size:10px;background:var(--steel);color:#fff;padding:3px 10px;border-radius:20px;letter-spacing:1px}
+
+.tabs{display:flex;background:var(--navy2);padding:0 24px}
+.tab-btn{font-family:var(--font-head);font-size:12px;font-weight:600;color:#7baed4;padding:11px 16px;border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;letter-spacing:.5px;transition:color .2s,border-color .2s}
+.tab-btn.active{color:#fff;border-bottom-color:var(--sky)}
+.tab-btn:hover:not(.active){color:#b8d4ee}
+
+.tab-content{display:none;padding:24px}
+.tab-content.active{display:block}
+
+.org-strip{display:flex;gap:12px;margin-bottom:20px;align-items:center;flex-wrap:wrap}
+.org-strip label{font-size:11px;font-weight:600;color:var(--mid);letter-spacing:.5px;text-transform:uppercase;min-width:60px}
+.org-strip input,.org-strip select{font-family:var(--font-head);font-size:12px;background:#fff;border:1px solid var(--border);border-radius:8px;padding:6px 12px;color:var(--navy);flex:1;min-width:140px}
+
+.section-label{font-family:var(--font-mono);font-size:10px;color:var(--mid);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+
+.kri-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+@media(max-width:600px){.kri-grid{grid-template-columns:1fr}}
+
+.kri-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;border-left:3px solid var(--border)}
+.kri-card.cat-ac{border-left-color:#3a6186}
+.kri-card.cat-dp{border-left-color:#1d7a4e}
+.kri-card.cat-lm{border-left-color:#7b52a6}
+.kri-card.cat-ir{border-left-color:#c17f00}
+.kri-card.cat-rm{border-left-color:#b83232}
+.kri-card.cat-bc{border-left-color:#b85900}
+.kri-card.cat-ga{border-left-color:#5a7d4a}
+
+.kri-card .kri-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;gap:8px}
+.kri-card .kri-id{font-family:var(--font-mono);font-size:10px;color:var(--sky);font-weight:600;white-space:nowrap}
+.kri-card .kri-name{font-size:11px;font-weight:600;color:var(--navy);line-height:1.3;flex:1}
+.kri-card .cat-tag{font-size:9px;font-family:var(--font-mono);padding:2px 7px;border-radius:10px;white-space:nowrap;font-weight:600}
+
+.kri-ref{font-size:10px;color:var(--mid);margin-bottom:10px;font-style:italic}
+
+.kri-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.kri-controls label{font-size:10px;color:var(--mid);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+
+.value-input{font-family:var(--font-mono);font-size:13px;width:90px;background:var(--light);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--navy);text-align:right}
+.value-input:focus{outline:none;border-color:var(--sky);background:#fff}
+
+select.vel-sel{font-family:var(--font-head);font-size:11px;background:var(--light);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--navy);cursor:pointer}
+select.vel-sel:focus{outline:none;border-color:var(--sky)}
+
+.rl-badge{font-family:var(--font-mono);font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px;min-width:70px;text-align:center}
+.rl-badge.LOW{background:var(--green-bg);color:var(--green)}
+.rl-badge.MEDIUM{background:var(--amber-bg);color:var(--amber)}
+.rl-badge.HIGH{background:var(--red-bg);color:var(--red)}
+.rl-badge.CRITICAL{background:var(--crit-bg);color:var(--crit)}
+
+.calc-btn{background:var(--navy);color:#fff;font-family:var(--font-head);font-size:13px;font-weight:600;padding:12px 28px;border:none;border-radius:10px;cursor:pointer;letter-spacing:.5px;margin-top:8px;transition:background .2s}
+.calc-btn:hover{background:var(--steel)}
+
+.score-panel{background:var(--navy);border-radius:12px;padding:22px 24px;margin-bottom:20px;color:#fff}
+.score-panel .sp-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.sp-label{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;color:#7baed4;text-transform:uppercase;margin-bottom:4px}
+.sp-score{font-family:var(--font-mono);font-size:48px;font-weight:600;line-height:1}
+.sp-tier{font-size:18px;font-weight:700;letter-spacing:1px;margin-top:4px}
+.sp-meta{font-size:11px;color:#8aaecc;margin-top:2px;font-family:var(--font-mono)}
+
+.sp-stats{display:flex;gap:20px;flex-wrap:wrap}
+.sp-stat{text-align:center;min-width:80px}
+.sp-stat .sv{font-family:var(--font-mono);font-size:20px;font-weight:600}
+.sp-stat .sk{font-size:10px;color:#8aaecc;letter-spacing:1px;text-transform:uppercase;margin-top:2px;font-family:var(--font-mono)}
+
+.gauge-bar{height:10px;background:var(--navy2);border-radius:5px;margin-top:12px;overflow:hidden}
+.gauge-fill{height:100%;border-radius:5px;transition:width .6s ease;background:linear-gradient(90deg,#1d7a4e 25%,#c17f00 50%,#b83232 75%,#8b1a1a)}
+
+.tier-row{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.tier-chip{flex:1;min-width:80px;text-align:center;padding:10px 8px;border-radius:8px;border:1px solid transparent;transition:.2s}
+.tier-chip.active-LOW{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.tier-chip.active-MEDIUM{background:var(--amber-bg);border-color:var(--amber);color:var(--amber)}
+.tier-chip.active-HIGH{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.tier-chip.active-CRITICAL{background:var(--crit-bg);border-color:var(--crit);color:var(--crit)}
+.tier-chip.inactive{background:#fff;border-color:var(--border);color:var(--mid)}
+.tier-chip .tc-range{font-family:var(--font-mono);font-size:12px;font-weight:600}
+.tier-chip .tc-name{font-size:10px;font-weight:600;margin-top:2px;letter-spacing:.5px;text-transform:uppercase}
+.tier-chip .tc-action{font-size:9px;margin-top:4px;line-height:1.4}
+
+.formula-box{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 20px;margin-bottom:20px;font-family:var(--font-mono)}
+.formula-box .fb-title{font-size:10px;color:var(--mid);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px}
+.formula-main{font-size:14px;font-weight:600;color:var(--navy);background:var(--light);padding:10px 14px;border-radius:6px;margin-bottom:8px}
+.formula-parts{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--mid)}
+.formula-parts span{white-space:nowrap}
+
+.kri-results-table{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:20px}
+.kri-results-table th{background:var(--navy);color:#fff;padding:8px 10px;text-align:left;font-family:var(--font-mono);font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.kri-results-table td{padding:7px 10px;border-bottom:1px solid var(--border);color:var(--navy)}
+.kri-results-table tr:nth-child(even) td{background:#f8fbff}
+.kri-results-table .mono{font-family:var(--font-mono)}
+.kri-results-table .contrib-high{color:var(--red);font-weight:600}
+.kri-results-table .contrib-crit{color:var(--crit);font-weight:600}
+
+.reg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+@media(max-width:580px){.reg-grid{grid-template-columns:1fr}}
+.reg-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.reg-card .rc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.reg-card .rc-name{font-size:12px;font-weight:600;color:var(--navy)}
+.reg-card .rc-score-bar{height:6px;background:var(--light);border-radius:3px;margin:8px 0 6px;overflow:hidden}
+.reg-card .rc-fill{height:100%;border-radius:3px;transition:width .5s}
+.reg-card .rc-kris{font-size:10px;color:var(--mid);font-family:var(--font-mono)}
+.rc-status{font-family:var(--font-mono);font-size:9px;font-weight:600;padding:2px 8px;border-radius:8px}
+
+.gap-list{list-style:none;margin-bottom:20px}
+.gap-item{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px;border-left:3px solid var(--border)}
+.gap-item.sev-CRITICAL{border-left-color:var(--crit)}
+.gap-item.sev-HIGH{border-left-color:var(--red)}
+.gap-item.sev-MEDIUM{border-left-color:var(--amber)}
+.gap-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.gap-body .gap-title{font-size:12px;font-weight:600;color:var(--navy);margin-bottom:2px}
+.gap-body .gap-detail{font-size:11px;color:var(--mid);line-height:1.4}
+.gap-body .gap-ref{font-family:var(--font-mono);font-size:9px;color:var(--sky);margin-top:4px}
+
+.export-panel{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px 24px}
+.export-panel h3{font-size:13px;font-weight:700;margin-bottom:6px;color:var(--navy)}
+.export-panel p{font-size:11px;color:var(--mid);margin-bottom:16px;line-height:1.5}
+.export-btn{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;font-family:var(--font-head);font-size:12px;font-weight:600;padding:10px 20px;border-radius:8px;border:none;cursor:pointer;margin-right:10px;margin-bottom:8px;transition:background .2s;text-decoration:none}
+.export-btn:hover{background:var(--steel)}
+.export-btn.secondary{background:#fff;color:var(--navy);border:1px solid var(--border)}
+.export-btn.secondary:hover{background:var(--light)}
+.export-btn.pdf-btn{background:#b83232}
+.export-btn.pdf-btn:hover{background:#8b1a1a}
+
+/* ── Header Meta Bar ─────────────────────────────────────────── */
+.header-meta-bar{background:var(--navy2);border-bottom:1px solid #1e3a5a;display:flex;align-items:center;justify-content:space-between;padding:7px 24px;flex-wrap:wrap;gap:8px}
+.hm-item{display:flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:10px;color:#7baed4}
+.hm-item .hm-label{color:#4a7a9b;text-transform:uppercase;letter-spacing:1px}
+.hm-item .hm-value{color:#b8d4ee;font-weight:600}
+.hm-item .hm-icon{font-size:12px}
+.hm-role-badge{background:#1a3a5c;border:1px solid #2a5a8c;border-radius:10px;padding:2px 10px;color:#5bc0eb;font-weight:700;letter-spacing:.5px}
+
+/* ── Executive Summary Box ───────────────────────────────────── */
+.exec-summary{background:linear-gradient(135deg,#0d1b2a 0%,#1a2d42 100%);border:1px solid #2a4a6a;border-radius:12px;padding:20px 24px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden}
+.exec-summary::before{content:'';position:absolute;top:0;right:0;width:200px;height:100%;background:linear-gradient(90deg,transparent,rgba(91,155,213,.05));pointer-events:none}
+.exec-summary-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.exec-title{font-family:var(--font-mono);font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#7baed4;margin-bottom:4px}
+.exec-org{font-size:15px;font-weight:700;color:#fff}
+.exec-period{font-size:11px;color:#8aaecc;font-family:var(--font-mono);margin-top:2px}
+.exec-verdict{text-align:right}
+.exec-verdict-score{font-family:var(--font-mono);font-size:36px;font-weight:600;line-height:1}
+.exec-verdict-tier{font-size:13px;font-weight:700;letter-spacing:1px;margin-top:2px}
+.exec-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+@media(max-width:580px){.exec-kpis{grid-template-columns:repeat(2,1fr)}}
+.exec-kpi{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:10px 12px;text-align:center}
+.exec-kpi .ekv{font-family:var(--font-mono);font-size:20px;font-weight:600;line-height:1}
+.exec-kpi .ekk{font-size:9px;color:#7baed4;text-transform:uppercase;letter-spacing:.5px;margin-top:3px;font-family:var(--font-mono)}
+.exec-narrative{font-size:11px;color:#aac4de;line-height:1.7;background:rgba(0,0,0,.2);border-radius:8px;padding:12px 14px;border-left:3px solid var(--sky)}
+.exec-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.exec-action-chip{font-family:var(--font-mono);font-size:9px;padding:3px 10px;border-radius:10px;font-weight:600;white-space:nowrap}
+.exec-timestamp{font-family:var(--font-mono);font-size:9px;color:#4a7a9b;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)}
+
+.no-results{text-align:center;padding:40px 20px;color:var(--mid);font-size:13px}
+.no-results .nr-icon{font-size:32px;margin-bottom:8px}
+
+.chart-wrap{position:relative;width:100%;height:220px;margin-bottom:20px}
+
+.override-banner{background:var(--crit-bg);border:1px solid var(--crit);border-radius:8px;padding:12px 16px;margin-bottom:16px;display:none}
+.override-banner.show{display:flex;gap:12px;align-items:flex-start}
+.override-banner .ob-icon{font-size:18px;flex-shrink:0}
+.override-banner .ob-text{font-size:11px;color:var(--crit);line-height:1.5}
+.override-banner .ob-title{font-weight:700;font-size:12px;margin-bottom:2px}
+
+/* ── Scenario Simulator ─────────────────────────────────────────── */
+.scenario-intro{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:20px}
+.si-icon{font-size:26px;flex-shrink:0}
+.si-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.si-sub{font-size:11px;color:var(--mid);line-height:1.5}
+.scenario-no-base{text-align:center;padding:40px 20px;color:var(--mid);font-size:13px}
+.scenario-no-base .nr-icon{font-size:32px;margin-bottom:8px}
+
+.preset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.preset-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .2s,box-shadow .2s;position:relative}
+.preset-card:hover{border-color:var(--sky);box-shadow:0 2px 8px rgba(91,155,213,.15)}
+.preset-card.active-preset{border-color:var(--sky);background:var(--ice)}
+.preset-card .pc-icon{font-size:20px;margin-bottom:6px}
+.preset-card .pc-name{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.preset-card .pc-desc{font-size:10px;color:var(--mid);line-height:1.4;margin-bottom:8px}
+.preset-card .pc-badge{font-family:var(--font-mono);font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px;display:inline-block}
+
+.sim-controls{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.sim-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.sim-field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:160px}
+.sim-label{font-size:10px;font-weight:600;color:var(--mid);letter-spacing:.5px;text-transform:uppercase}
+.sim-sel{font-family:var(--font-head);font-size:12px;background:var(--light);border:1px solid var(--border);border-radius:7px;padding:7px 10px;color:var(--navy);cursor:pointer}
+.sim-sel:focus{outline:none;border-color:var(--sky)}
+.sim-add-btn{background:var(--sky);color:#fff;font-family:var(--font-head);font-size:12px;font-weight:600;padding:8px 18px;border:none;border-radius:8px;cursor:pointer;white-space:nowrap;align-self:flex-end;transition:background .2s}
+.sim-add-btn:hover{background:var(--steel)}
+
+.override-pill{display:inline-flex;align-items:center;gap:8px;background:var(--ice);border:1px solid var(--sky);border-radius:20px;padding:4px 12px 4px 10px;margin:4px;font-size:11px;font-family:var(--font-mono);color:var(--navy)}
+.override-pill .op-remove{cursor:pointer;color:var(--red);font-weight:700;font-size:14px;line-height:1;margin-left:4px}
+
+.sim-compare{display:flex;align-items:center;gap:0;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.sim-col{flex:1;padding:20px;text-align:center}
+.baseline-col{background:var(--light)}
+.sim-result-col{background:var(--navy);color:#fff}
+.delta-col{background:var(--light)}
+.sim-arrow{font-size:24px;color:var(--mid);padding:0 8px;flex-shrink:0}
+.sc-label{font-family:var(--font-mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mid);margin-bottom:6px}
+.sim-result-col .sc-label{color:#7baed4}
+.sc-score{font-family:var(--font-mono);font-size:36px;font-weight:600;line-height:1;color:var(--navy)}
+.sim-result-col .sc-score{color:#fff}
+.sc-tier{font-size:11px;font-weight:600;letter-spacing:.5px;margin-top:4px;color:var(--mid)}
+.sim-result-col .sc-tier{color:#8aaecc}
+.sim-formula-out{font-family:var(--font-mono);font-size:11px;background:var(--light);border-radius:8px;padding:10px 14px;color:var(--mid);margin-bottom:4px}
+
+/* ── Remediation Ranker ─────────────────────────────────────────── */
+.rem-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.rem-stat-card{flex:1;min-width:140px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px 16px;text-align:center}
+.rem-stat-card .rsv{font-family:var(--font-mono);font-size:22px;font-weight:600;color:var(--navy)}
+.rem-stat-card .rsk{font-size:10px;color:var(--mid);text-transform:uppercase;letter-spacing:.5px;margin-top:4px;font-family:var(--font-mono)}
+
+.rem-table td{vertical-align:middle}
+.priority-badge{font-family:var(--font-mono);font-size:13px;font-weight:700;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff}
+.pb-1{background:#922B21}
+.pb-2{background:#b83232}
+.pb-3{background:#c17f00}
+.pb-n{background:#5a6a7a}
+
+.drop-bar-wrap{display:flex;align-items:center;gap:8px}
+.drop-bar{height:8px;border-radius:4px;background:var(--green);flex-shrink:0;min-width:4px}
+.drop-val{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--green);white-space:nowrap}
+
+.effort-badge{font-size:10px;font-family:var(--font-mono);padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}
+.effort-low{background:#e6f7ee;color:#1d7a4e}
+.effort-med{background:#fff8e6;color:#c17f00}
+.effort-high{background:#fdf0f0;color:#b83232}
+
+.urgency-badge{font-size:10px;font-family:var(--font-mono);padding:2px 8px;border-radius:8px;font-weight:600;white-space:nowrap}
+.urg-imm{background:#fce8e8;color:#8b1a1a}
+.urg-48h{background:#fdf0f0;color:#b83232}
+.urg-30d{background:#fff8e6;color:#c17f00}
+.urg-q{background:#e6f7ee;color:#1d7a4e}
+
+.fix-action{font-size:10px;color:var(--mid);line-height:1.3;max-width:180px}
+
+/* ── Zero Trust Module ─────────────────────────────────────────── */
+.zt-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;background:var(--navy);border-radius:12px;padding:20px 24px;margin-bottom:20px;flex-wrap:wrap}
+.zt-header-left{display:flex;gap:14px;align-items:flex-start}
+.zt-icon{font-size:32px;flex-shrink:0}
+.zt-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px}
+.zt-sub{font-size:11px;color:#7baed4;font-family:var(--font-mono)}
+.zt-disclaimer{background:#1a3050;border:1px solid #2a5070;border-radius:8px;padding:10px 14px;font-size:10px;color:#f0c060;line-height:1.5;max-width:340px;font-family:var(--font-mono)}
+
+.zt-kri-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:700px){.zt-kri-grid{grid-template-columns:1fr}}
+
+.zt-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 18px;border-top:4px solid var(--steel)}
+.zt-card-id{font-family:var(--font-mono);font-size:10px;color:var(--sky);font-weight:600;margin-bottom:4px}
+.zt-card-name{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:4px;line-height:1.3}
+.zt-card-nist{font-size:10px;color:var(--mid);font-style:italic;margin-bottom:12px;font-family:var(--font-mono)}
+.zt-card-desc{font-size:10px;color:var(--mid);line-height:1.5;margin-bottom:12px;padding:8px;background:var(--light);border-radius:6px}
+.zt-input-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.zt-input-label{font-size:10px;font-weight:600;color:var(--mid);text-transform:uppercase;letter-spacing:.5px}
+.zt-input{font-family:var(--font-mono);font-size:13px;width:90px;background:var(--light);border:1px solid var(--border);border-radius:6px;padding:5px 8px;color:var(--navy);text-align:right}
+.zt-input:focus{outline:none;border-color:var(--sky);background:#fff}
+.zt-thresholds{font-size:9px;color:var(--mid);margin-top:8px;font-family:var(--font-mono);line-height:1.6}
+.zt-thresholds span{display:inline-block;margin-right:8px}
+
+.zt-score-panel{background:var(--navy);border-radius:12px;padding:22px 24px;margin-bottom:20px;color:#fff}
+.zt-score-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px}
+.zt-maturity-label{font-size:16px;font-weight:700;letter-spacing:1px;margin-top:4px}
+.zt-pillars{display:flex;gap:16px;flex-wrap:wrap}
+.zt-pillar{text-align:center;min-width:90px;background:#1a3050;border-radius:8px;padding:10px 12px}
+.zt-pillar .pv{font-family:var(--font-mono);font-size:20px;font-weight:600}
+.zt-pillar .pk{font-size:9px;color:#7baed4;text-transform:uppercase;letter-spacing:.5px;margin-top:3px;font-family:var(--font-mono)}
+
+.zt-maturity-stages{display:flex;gap:0;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.zt-stage{flex:1;padding:12px 10px;text-align:center;background:#fff;border-right:1px solid var(--border);transition:.2s}
+.zt-stage:last-child{border-right:none}
+.zt-stage.active-stage{background:var(--navy2)}
+.zt-stage .stg-num{font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--mid)}
+.zt-stage.active-stage .stg-num{color:var(--sky)}
+.zt-stage .stg-name{font-size:11px;font-weight:700;color:var(--navy);margin:3px 0}
+.zt-stage.active-stage .stg-name{color:#fff}
+.zt-stage .stg-desc{font-size:9px;color:var(--mid);line-height:1.4}
+.zt-stage.active-stage .stg-desc{color:#8aaecc}
+
+.zt-gap-box{background:#fff;border:1px solid #f0c060;border-radius:10px;padding:16px 18px;margin-top:20px;border-left:4px solid #c17f00}
+.zt-gap-title{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.zt-gap-text{font-size:11px;color:var(--mid);line-height:1.6}
+.zt-ref-chip{font-family:var(--font-mono);font-size:9px;background:var(--light);border:1px solid var(--border);border-radius:10px;padding:2px 10px;color:var(--mid)}
+
+/* ── Per-KRI Consequence Text ──────────────────────────────────── */
+.consequence-box{margin-top:8px;border-radius:6px;padding:10px 12px;font-size:10px;line-height:1.6}
+.consequence-box.csq-CRITICAL{background:#fce8e8;border-left:3px solid #8b1a1a;color:#5a0a0a}
+.consequence-box.csq-HIGH{background:#fdf0f0;border-left:3px solid #b83232;color:#6b1515}
+.consequence-box.csq-MEDIUM{background:#fff8e6;border-left:3px solid #c17f00;color:#5a3a00}
+.csq-law{font-weight:700;font-family:var(--font-mono);font-size:10px;margin-bottom:3px}
+.csq-penalty{font-weight:600;color:inherit}
+.csq-action-required{margin-top:6px;padding-top:6px;border-top:1px solid rgba(0,0,0,.1);font-style:italic}
+</style>
+
+<div class="tool-wrap">
+
+<style>
+  .header-bar {
+    display: flex;
+    justify-content: center;   /* horizontal center */
+    align-items: center;       /* vertical alignment (optional) */
+    text-align: center;        /* centers text inside */
+    flex-direction: column;    /* stack logo + heading */
+    margin-top: 20px;
+  }
+</style>
+
+<div class="header-bar">
+  <div class="logo">
+    State Bank of Pakistan · Banking Sector · Pakistan
+  </div>
+  <h1>Regulatory Compliance Risk Index (RCRI)</h1>
+</div>
+
+<div class="header-meta-bar">
+  <div class="hm-item">
+    <span class="hm-icon">🕐</span>
+    <span class="hm-label">Last Assessment:</span>
+    <span class="hm-value" id="last-assessment-ts">Not yet run</span>
+  </div>
+  <div class="hm-item">
+    <span class="hm-icon">👤</span>
+    <span class="hm-label">Logged in as:</span>
+    <select id="user-role-sel" style="font-family:var(--font-mono);font-size:10px;background:#1a3050;border:1px solid #2a5070;border-radius:6px;color:#5bc0eb;padding:2px 8px;cursor:pointer;font-weight:700">
+      <option value="CISO">CISO</option>
+      <option value="CRO">CRO</option>
+      <option value="Compliance Officer">Compliance Officer</option>
+      <option value="Internal Auditor">Internal Auditor</option>
+      <option value="Board Member">Board Member</option>
+      <option value="Risk Analyst">Risk Analyst</option>
+    </select>
+  </div>
+  <div class="hm-item" id="hm-org-display">
+    <span class="hm-icon">🏦</span>
+    <span class="hm-label">Entity:</span>
+    <span class="hm-value" id="hm-org-name">—</span>
+    <span style="color:#4a7a9b;margin:0 4px">·</span>
+    <span class="hm-value" id="hm-period">—</span>
+  </div>
+</div>
+
+<style>
+  .tabs {
+    display: flex;
+    justify-content: space-between; /* equal spacing */
+    gap: 10px; /* optional: small gap */
+  }
+
+  .tab-btn {
+    flex: 1;               /* each button takes equal width */
+    text-align: center;
+  }
+</style>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('input')">KRI Input</button>
+  <button class="tab-btn" onclick="showTab('results')">Risk Score</button>
+  <button class="tab-btn" onclick="showTab('scenario')">Scenario Simulator</button>
+  <button class="tab-btn" onclick="showTab('remediation')">Remediation Ranker</button>
+  <button class="tab-btn" onclick="showTab('zerotrust')">Zero Trust</button>
+  <button class="tab-btn" onclick="showTab('compliance')">Compliance Status</button>
+  <button class="tab-btn" onclick="showTab('gaps')">Gap Analysis</button>
+  <button class="tab-btn" onclick="showTab('export')">Export</button>
+</div>
+
+<div id="tab-input" class="tab-content active">
+  <div class="org-strip">
+    <label>Bank</label>
+    <input type="text" id="org-name" value="Tier-2 Commercial Bank" placeholder="Organisation name" style="max-width:220px">
+    <label style="min-width:50px">Period</label>
+    <input type="text" id="org-period" value="Q1 2026" placeholder="Assessment period" style="max-width:120px">
+    <label style="min-width:50px">Assessor</label>
+    <input type="text" id="org-assessor" value="" placeholder="CISO / Compliance Officer" style="max-width:180px">
+  </div>
+
+  <div class="section-label">Enter current KRI values &amp; velocity (90-day trend)</div>
+  <div class="kri-grid" id="kri-input-grid"></div>
+  <div style="text-align: center;">
+  <button class="calc-btn" onclick="calculate()">Calculate RCRI Score →</button>
+</div>
+</div>
+
+<div id="tab-results" class="tab-content">
+
+  <!-- ── Executive Summary Box ── -->
+  <div class="exec-summary" id="exec-summary" style="display:none">
+    <div class="exec-summary-header">
+      <div>
+        <div class="exec-title">Executive Summary — RCRI Assessment</div>
+        <div class="exec-org" id="exec-org">—</div>
+        <div class="exec-period" id="exec-period-meta">—</div>
+      </div>
+      <div class="exec-verdict">
+        <div class="exec-verdict-score" id="exec-score">—</div>
+        <div class="exec-verdict-tier" id="exec-tier">—</div>
+      </div>
+    </div>
+    <div class="exec-kpis" id="exec-kpis"></div>
+    <div class="exec-narrative" id="exec-narrative"></div>
+    <div class="exec-actions" id="exec-actions"></div>
+    <div class="exec-timestamp" id="exec-timestamp"></div>
+  </div>
+
+  <div id="override-banner" class="override-banner">
+    <div class="ob-icon">⚠</div>
+    <div class="ob-text">
+      <div class="ob-title">Hard Override Rule Triggered</div>
+      <span id="override-text"></span> Board escalation and 15-day remediation plan are mandatory regardless of overall RCRI score.
+    </div>
+  </div>
+
+  <div class="score-panel" id="score-panel">
+    <div class="sp-row">
+      <div>
+        <div class="sp-label">RCRI Score</div>
+        <div class="sp-score" id="sp-score">—</div>
+        <div class="sp-tier" id="sp-tier">—</div>
+        <div class="sp-meta" id="sp-meta">Run calculation first</div>
+      </div>
+      <div class="sp-stats" id="sp-stats"></div>
+    </div>
+    <div class="gauge-bar"><div class="gauge-fill" id="gauge-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="tier-row" id="tier-row"></div>
+  <div class="formula-box">
+    <div class="fb-title">Formula Applied</div>
+    <div class="formula-main" id="formula-display">RCRI = [ Σ(Wᵢ × Sᵢ × Vᵢ) ÷ ΣWᵢ ] × Pₘ</div>
+    <div class="formula-parts" id="formula-parts">
+      <span>Wᵢ = weight · Sᵢ = score (1–4) · Vᵢ = velocity factor · Pₘ = penalty multiplier</span>
+    </div>
+  </div>
+
+  <div class="section-label">Per-KRI Breakdown</div>
+  <div style="overflow-x:auto">
+    <table class="kri-results-table" id="results-table">
+      <thead><tr>
+        <th>#</th><th>KRI Name</th><th>Category</th><th>Wᵢ</th><th>Sᵢ</th><th>Vᵢ</th><th>Wᵢ×Sᵢ×Vᵢ</th><th>Level</th><th>Reg. Driver</th>
+      </tr></thead>
+      <tbody id="results-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-label">Score Distribution</div>
+  <div class="chart-wrap"><canvas id="distChart" role="img" aria-label="Bar chart showing KRI score distribution by category"></canvas></div>
+</div>
+
+<div id="tab-compliance" class="tab-content">
+  <div class="section-label">Compliance status by regulatory instrument</div>
+  <div class="reg-grid" id="reg-grid"><div class="no-results"><div class="nr-icon">⟳</div>Run calculation to see compliance status</div></div>
+</div>
+
+<div id="tab-gaps" class="tab-content">
+  <div class="section-label">High-risk areas &amp; compliance gaps — with specific regulatory consequences</div>
+  <ul class="gap-list" id="gap-list"><li class="no-results"><div class="nr-icon">⟳</div>Run calculation to identify gaps</li></ul>
+</div>
+
+<!-- ══ ZERO TRUST TAB ══════════════════════════════════════════════ -->
+<div id="tab-zerotrust" class="tab-content">
+
+  <div class="zt-header">
+    <div class="zt-header-left">
+      <div class="zt-icon">🛡️</div>
+      <div>
+        <div class="zt-title">Zero Trust Maturity Assessment</div>
+        <div class="zt-sub">Three supplementary KRIs based on NIST SP 800-207 Zero Trust Architecture</div>
+      </div>
+    </div>
+    <div class="zt-disclaimer">⚠ International Best Practice Only — <strong>NOT yet mandated in Pakistan</strong><br>
+    Not included in RCRI score · Regulatory gap identified in Assignment 1</div>
+  </div>
+
+  <div class="zt-kri-grid" id="zt-kri-grid"></div>
+
+  <div style="text-align:center;margin:8px 0 20px">
+    <button class="calc-btn" onclick="calculateZT()">Calculate Zero Trust Score →</button>
+  </div>
+
+  <div id="zt-result-wrap" style="display:none">
+
+    <div class="zt-score-panel" id="zt-score-panel">
+      <div class="zt-score-row">
+        <div>
+          <div class="sp-label" style="color:#7baed4">ZERO TRUST MATURITY SCORE</div>
+          <div class="sp-score" id="zt-score" style="font-family:var(--font-mono);font-size:48px;font-weight:600;line-height:1">—</div>
+          <div class="zt-maturity-label" id="zt-maturity-label">—</div>
+          <div style="font-size:11px;color:#8aaecc;margin-top:4px;font-family:var(--font-mono)" id="zt-meta">Scored 1–4 · Separate from RCRI</div>
+        </div>
+        <div id="zt-pillars"></div>
+      </div>
+      <div class="gauge-bar" style="margin-top:14px"><div class="gauge-fill" id="zt-gauge" style="width:0%;background:linear-gradient(90deg,#1d7a4e,#c17f00,#b83232)"></div></div>
+    </div>
+
+    <div class="zt-maturity-stages" id="zt-maturity-stages"></div>
+
+    <div class="section-label" style="margin-top:20px">ZT KRI Breakdown</div>
+    <div style="overflow-x:auto">
+      <table class="kri-results-table">
+        <thead><tr><th>KRI</th><th>Name</th><th>NIST Reference</th><th>Current Value</th><th>Score</th><th>Level</th><th>Gap to Best Practice</th></tr></thead>
+        <tbody id="zt-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="zt-gap-box">
+      <div class="zt-gap-title">📋 Regulatory Gap Note — For Assignment 1 Reference</div>
+      <div class="zt-gap-text">Pakistan's current cybersecurity regulatory framework does not mandate Zero Trust Architecture. No provision exists in BPRD Circular 04/2023, ETGRMF, NCSP 2021, or nCERT/PKCERT Regulations 2023 requiring micro-segmentation, continuous session verification, or lateral movement detection. This represents a significant gap relative to NIST SP 800-207 (2020) and the EU's ENISA Zero Trust guidelines. Banks adopting ZTA proactively are ahead of regulatory expectation — this score reflects international best practice maturity, not current Pakistani compliance status.</div>
+      <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+        <span class="zt-ref-chip">NIST SP 800-207 (2020)</span>
+        <span class="zt-ref-chip">ENISA Zero Trust Guidelines</span>
+        <span class="zt-ref-chip">CISA Zero Trust Maturity Model v2</span>
+        <span class="zt-ref-chip">Pakistan Regulatory Gap — Assignment 1 §4</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SCENARIO SIMULATOR TAB ───────────────────────────────────────── -->
+<div id="tab-scenario" class="tab-content">
+
+  <div class="scenario-intro">
+    <div class="si-icon">⚡</div>
+    <div>
+      <div class="si-title">Scenario Simulator — What-If Analysis</div>
+      <div class="si-sub">Temporarily override any KRI score to simulate attacks, control failures, or remediation outcomes. Your baseline values are never changed.</div>
+    </div>
+  </div>
+
+  <div class="scenario-no-base" id="scenario-no-base">
+    <div class="nr-icon">⟳</div>
+    Run a baseline calculation on the KRI Input tab first, then return here to simulate scenarios.
+  </div>
+
+  <div id="scenario-main" style="display:none">
+
+    <!-- Preset scenarios -->
+    <div class="section-label">Preset Attack &amp; Remediation Scenarios</div>
+    <div class="preset-grid" id="preset-grid"></div>
+
+    <div class="section-label" style="margin-top:20px">Manual Override — Simulate Any KRI Change</div>
+    <div class="sim-controls">
+      <div class="sim-row">
+        <div class="sim-field">
+          <label class="sim-label">Select KRI to Override</label>
+          <select id="sim-kri-sel" class="sim-sel" onchange="updateSimPreview()">
+            <option value="">— choose KRI —</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label class="sim-label">Force Score To</label>
+          <select id="sim-score-sel" class="sim-sel" onchange="updateSimPreview()">
+            <option value="1">1 — LOW (fully remediated)</option>
+            <option value="2">2 — MEDIUM</option>
+            <option value="3">3 — HIGH</option>
+            <option value="4">4 — CRITICAL (breach)</option>
+          </select>
+        </div>
+        <div class="sim-field">
+          <label class="sim-label">Velocity</label>
+          <select id="sim-vel-sel" class="sim-sel" onchange="updateSimPreview()">
+            <option value="↑">↑ Improving (×0.80)</option>
+            <option value="→" selected>→ Stable (×1.00)</option>
+            <option value="↓">↓ Degrading (×1.25)</option>
+            <option value="↓↓">↓↓ Rapid Decline (×1.50)</option>
+          </select>
+        </div>
+        <button class="sim-add-btn" onclick="addSimOverride()">+ Add Override</button>
+      </div>
+    </div>
+
+    <!-- Active overrides -->
+    <div id="active-overrides-wrap" style="display:none;margin-bottom:16px">
+      <div class="section-label" style="margin-top:16px">Active Overrides</div>
+      <div id="active-overrides"></div>
+    </div>
+
+    <!-- Simulation result panel -->
+    <div id="sim-result-wrap" style="display:none">
+      <div class="section-label">Simulation Result</div>
+      <div class="sim-compare">
+        <div class="sim-col baseline-col">
+          <div class="sc-label">BASELINE</div>
+          <div class="sc-score" id="sim-base-score">—</div>
+          <div class="sc-tier" id="sim-base-tier">—</div>
+        </div>
+        <div class="sim-arrow">→</div>
+        <div class="sim-col sim-result-col">
+          <div class="sc-label">SIMULATED</div>
+          <div class="sc-score" id="sim-new-score">—</div>
+          <div class="sc-tier" id="sim-new-tier">—</div>
+        </div>
+        <div class="sim-col delta-col">
+          <div class="sc-label">DELTA</div>
+          <div class="sc-score" id="sim-delta">—</div>
+          <div class="sc-tier" id="sim-delta-label">vs baseline</div>
+        </div>
+      </div>
+      <div class="sim-formula-out" id="sim-formula-out"></div>
+
+      <!-- Per-KRI diff table -->
+      <div class="section-label" style="margin-top:16px">Changed KRIs</div>
+      <div style="overflow-x:auto">
+        <table class="kri-results-table" id="sim-diff-table">
+          <thead><tr><th>KRI</th><th>Name</th><th>Baseline Sᵢ</th><th>Simulated Sᵢ</th><th>Baseline Contrib</th><th>Simulated Contrib</th><th>Change</th></tr></thead>
+          <tbody id="sim-diff-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button class="calc-btn" style="font-size:12px;padding:9px 20px" onclick="clearSimOverrides()">Clear All Overrides</button>
+        <button class="calc-btn" style="font-size:12px;padding:9px 20px;background:var(--steel)" onclick="exportScenario()">⬇ Export Scenario Report</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── REMEDIATION RANKER TAB ──────────────────────────────────────── -->
+<div id="tab-remediation" class="tab-content">
+
+  <div class="scenario-intro">
+    <div class="si-icon">🎯</div>
+    <div>
+      <div class="si-title">Remediation Priority Ranker</div>
+      <div class="si-sub">Ranked by RCRI score reduction if fixed to LOW. Fix the top item first for maximum compliance gain. Includes effort estimate and regulatory urgency.</div>
+    </div>
+  </div>
+
+  <div id="rem-no-base" class="scenario-no-base">
+    <div class="nr-icon">⟳</div>
+    Run a baseline calculation on the KRI Input tab first.
+  </div>
+
+  <div id="rem-main" style="display:none">
+
+    <div class="rem-summary" id="rem-summary"></div>
+
+    <div class="section-label" style="margin-top:16px">Full Remediation Priority Table</div>
+    <div style="overflow-x:auto">
+      <table class="kri-results-table rem-table" id="rem-table">
+        <thead><tr>
+          <th>Priority</th>
+          <th>KRI</th>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Current Level</th>
+          <th>RCRI Drop if Fixed</th>
+          <th>% of Total Gain</th>
+          <th>Effort</th>
+          <th>Urgency</th>
+          <th>Fix Action</th>
+        </tr></thead>
+        <tbody id="rem-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="section-label" style="margin-top:20px">Cumulative Gain Chart — Fix in Order</div>
+    <div class="chart-wrap" style="height:200px"><canvas id="remChart"></canvas></div>
+    <div style="font-size:11px;color:var(--mid);margin-top:4px;font-family:var(--font-mono)">Each bar shows the RCRI after fixing all KRIs up to that rank. Fix rank 1 first for biggest single gain.</div>
+
+  </div>
+</div>
+
+<div id="tab-export" class="tab-content">
+  <div class="export-panel">
+    <h3>Export Summary Report</h3>
+    <p>Download a structured compliance summary for board reporting, SBP BFID submission, or internal audit. The CSV export includes all KRI values, scores, velocity, and weighted contributions.</p>
+    <button class="export-btn" onclick="exportCSV()">⬇ Download CSV Report</button>
+    <button class="export-btn pdf-btn" onclick="exportPDF()">⬇ Export PDF Report</button>
+    <button class="export-btn secondary" onclick="exportText()">⬇ Copy Text Summary</button>
+    <div id="export-preview" style="margin-top:16px;background:var(--light);border-radius:8px;padding:14px;font-family:var(--font-mono);font-size:10px;color:var(--navy);white-space:pre-wrap;display:none;max-height:300px;overflow-y:auto"></div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const KRIs = [
+  {id:"KRI-01",name:"Systems Without MFA (%)",cat:"Access Control",catCode:"ac",ref:"BPRD Circular 04/2023 §3-A",reg:"BPRD 04/2023",weight:10,unit:"%",dir:"higher-worse",
+   thresholds:[5,15,30],meaning:["<5%","5–15%","16–30%",">30%"],placeholder:"8"},
+  {id:"KRI-02",name:"Privileged Access Review Completion (%)",cat:"Access Control",catCode:"ac",ref:"ETGRMF §2.2.1; NCSP 2021 §3.1.2",reg:"ETGRMF / NCSP",weight:7,unit:"%",dir:"lower-worse",
+   thresholds:[99,84,69],meaning:["100%","85–99%","70–84%","<70%"],placeholder:"92"},
+  {id:"KRI-03",name:"Cooling-Off Period Bypass Incidents (count/mo)",cat:"Access Control",catCode:"ac",ref:"BPRD Circular 04/2023 §3-A-viii",reg:"BPRD 04/2023",weight:8,unit:"count",dir:"higher-worse",
+   thresholds:[0,2,5],meaning:["0","1–2","3–5",">5"],placeholder:"1"},
+  {id:"KRI-04",name:"NADRA Biometric Verification Failure Rate (%)",cat:"Access Control",catCode:"ac",ref:"BPRD Circular 04/2023 §3-A & §3-A-v",reg:"BPRD 04/2023",weight:7,unit:"%",dir:"higher-worse",
+   thresholds:[2,5,10],meaning:["<2%","2–5%","6–10%",">10%"],placeholder:"1.5"},
+  {id:"KRI-05",name:"Databases Encrypted at Rest — AES-256 (%)",cat:"Data Protection",catCode:"dp",ref:"BPRD Circular 04/2023 §3-E-i; ETGRMF §2.2.5",reg:"BPRD 04/2023",weight:9,unit:"%",dir:"lower-worse",
+   thresholds:[99,89,74],meaning:["100%","90–99%","75–89%","<75%"],placeholder:"94"},
+  {id:"KRI-06",name:"Data in Transit Encrypted via TLS 1.2+ (%)",cat:"Data Protection",catCode:"dp",ref:"BPRD Circular 04/2023 §3-E-i; ETGRMF §2.2.5",reg:"BPRD 04/2023",weight:8,unit:"%",dir:"lower-worse",
+   thresholds:[99,94,84],meaning:["100%","95–99%","85–94%","<85%"],placeholder:"100"},
+  {id:"KRI-07",name:"Log Retention Compliance Rate (%)",cat:"Logging & Monitoring",catCode:"lm",ref:"PECA 2016 §32(1); ETGRMF §5",reg:"PECA 2016",weight:8,unit:"%",dir:"lower-worse",
+   thresholds:[99,89,74],meaning:["100%","90–99%","75–89%","<75%"],placeholder:"82"},
+  {id:"KRI-08",name:"SIEM Coverage of Critical Assets (%)",cat:"Logging & Monitoring",catCode:"lm",ref:"nCERT/PKCERT Regs 2023 §VDM(3); BPRD 07/2016",reg:"nCERT 2023",weight:9,unit:"%",dir:"lower-worse",
+   thresholds:[99,89,74],meaning:["100%","90–99%","75–89%","<75%"],placeholder:"91"},
+  {id:"KRI-09",name:"Mean Time to Detect — MTTD (hours)",cat:"Incident Reporting",catCode:"ir",ref:"nCERT/PKCERT Regs 2023 §IM; BPRD 07/2016 Para 4.3",reg:"nCERT 2023",weight:8,unit:"hrs",dir:"higher-worse",
+   thresholds:[4,12,24],meaning:["<4 hrs","4–12 hrs","13–24 hrs",">24 hrs"],placeholder:"18"},
+  {id:"KRI-10",name:"Incident Reporting Delay to NCCIA (hours past threshold)",cat:"Incident Reporting",catCode:"ir",ref:"PECA Amendment 2025 §7 & §30; nCERT Regs 2023 §IM",reg:"PECA 2025",weight:10,unit:"hrs",dir:"higher-worse",
+   thresholds:[0,6,24],meaning:["0 hrs","1–6 hrs","7–24 hrs",">24 hrs"],placeholder:"3"},
+  {id:"KRI-11",name:"Critical Vulnerability Remediation Delay (days)",cat:"Risk Management",catCode:"rm",ref:"nCERT/PKCERT Regs 2023 §CTI(vii) & §HSA; BPRD 07/2016",reg:"nCERT 2023",weight:9,unit:"days",dir:"higher-worse",
+   thresholds:[15,30,60],meaning:["≤15 days","16–30 days","31–60 days",">60 days"],placeholder:"45"},
+  {id:"KRI-12",name:"Board Bi-Annual Cyber Review Completion",cat:"Risk Management",catCode:"rm",ref:"BPRD Circular 07/2016 Para 3; NCSP 2021 §3.1.2",reg:"BPRD 07/2016",weight:7,unit:"%",dir:"lower-worse",
+   thresholds:[99,49,1],meaning:["Both on time","1/2 <30d late","1/2 >30d late","0/2 conducted"],placeholder:"100"},
+  {id:"KRI-13",name:"Penetration Test Currency (days overdue)",cat:"Risk Management",catCode:"rm",ref:"BPRD Circular 07/2016 Para 4.3; nCERT Regs 2023 §VDM",reg:"BPRD 07/2016",weight:8,unit:"days",dir:"higher-worse",
+   thresholds:[0,30,90],meaning:["0 (on schedule)","1–30 days","31–90 days",">90 days"],placeholder:"0"},
+  {id:"KRI-14",name:"BCP/DR Test RTO Achievement Rate (%)",cat:"Business Continuity",catCode:"bc",ref:"ETGRMF §6.3 & §6.4; BPRD Circular 05/2017",reg:"ETGRMF / BPRD 05/2017",weight:9,unit:"%",dir:"lower-worse",
+   thresholds:[99,84,69],meaning:["100%","85–99%","70–84%","<70%"],placeholder:"90"},
+  {id:"KRI-15",name:"STR Filing Delay — Cyber-Enabled Fraud (days)",cat:"Governance / AML",catCode:"ga",ref:"PECA Amendment 2025 §31 & §33; AML Act 2010",reg:"PECA 2025 / AML",weight:9,unit:"days",dir:"higher-worse",
+   thresholds:[3,7,14],meaning:["≤3 days","4–7 days","8–14 days",">14 days"],placeholder:"5"},
+];
+
+const VEL_OPTS=[
+  {v:"↑",label:"↑ Improving",factor:0.80},
+  {v:"→",label:"→ Stable",factor:1.00},
+  {v:"↓",label:"↓ Degrading",factor:1.25},
+  {v:"↓↓",label:"↓↓ Rapid Decline",factor:1.50},
+];
+const VEL_MAP={};
+VEL_OPTS.forEach(o=>VEL_MAP[o.v]=o.factor);
+const VEL_COLOR={"↑":"#1d7a4e","→":"#5a6a7a","↓":"#b83232","↓↓":"#8b1a1a"};
+
+const TIERS=[
+  {range:"1.00–1.75",tier:"LOW",color:"#1d7a4e",bg:"#e6f7ee",action:"Routine quarterly monitoring. Board Risk Committee info item."},
+  {range:"1.76–2.50",tier:"MEDIUM",color:"#c17f00",bg:"#fff8e6",action:"Management review within 30 days. Remediation plan for HIGH/degrading KRIs."},
+  {range:"2.51–3.25",tier:"HIGH",color:"#b83232",bg:"#fdf0f0",action:"Board escalation. 15-day remediation. Notify SBP BFID if critical obligations breached."},
+  {range:"3.26–4.00",tier:"CRITICAL",color:"#8b1a1a",bg:"#fce8e8",action:"Immediate Board session. SBP BFID notification within 24 hrs. Engage NCCIA liaison."},
+];
+
+const CAT_COLORS={ac:"#3a6186",dp:"#1d7a4e",lm:"#7b52a6",ir:"#c17f00",rm:"#b83232",bc:"#b85900",ga:"#5a7d4a"};
+const RL_ORDER=["LOW","MEDIUM","HIGH","CRITICAL"];
+
+let lastResult=null;
+let distChart=null;
+
+function getScore(kri, val) {
+  const t = kri.thresholds;
+  if (kri.dir === "higher-worse") {
+    if (val <= t[0]) return 1;
+    if (val <= t[1]) return 2;
+    if (val <= t[2]) return 3;
+    return 4;
+  } else {
+    if (val >= t[0]) return 1;
+    if (val >= t[1]) return 2;
+    if (val >= t[2]) return 3;
+    return 4;
+  }
+}
+function scoreToLevel(s){return["LOW","MEDIUM","HIGH","CRITICAL"][s-1]}
+
+function buildInputGrid() {
+  const grid = document.getElementById('kri-input-grid');
+  grid.innerHTML = '';
+  KRIs.forEach(k => {
+    const catColors={ac:"#3a6186",dp:"#1d7a4e",lm:"#7b52a6",ir:"#c17f00",rm:"#b83232",bc:"#b85900",ga:"#5a7d4a"};
+    const catBgs={ac:"#ebf3fb",dp:"#eaf5ea",lm:"#f4ecf7",ir:"#fef9e7",rm:"#fdf2f8",bc:"#fdebd0",ga:"#f0f5ee"};
+    const card = document.createElement('div');
+    card.className = `kri-card cat-${k.catCode}`;
+    card.innerHTML = `
+      <div class="kri-head">
+        <div>
+          <div class="kri-id">${k.id}</div>
+          <div class="kri-name">${k.name}</div>
+        </div>
+        <span class="cat-tag" style="background:${catBgs[k.catCode]};color:${catColors[k.catCode]}">${k.cat}</span>
+      </div>
+      <div class="kri-ref">${k.ref}</div>
+      <div class="kri-controls">
+        <label>Value (${k.unit})</label>
+        <input class="value-input" type="number" id="val-${k.id}" value="${k.placeholder}" placeholder="${k.placeholder}" step="any" oninput="updateBadge('${k.id}')">
+        <label>Trend</label>
+        <select class="vel-sel" id="vel-${k.id}">
+          ${VEL_OPTS.map(o=>`<option value="${o.v}">${o.label}</option>`).join('')}
+        </select>
+        <span class="rl-badge" id="badge-${k.id}">—</span>
+      </div>`;
+    grid.appendChild(card);
+    updateBadge(k.id);
+  });
+  KRIs.filter(k=>['↓','↓↓'].includes('→')).forEach(()=>{});
+  document.getElementById('vel-KRI-07').value='↓';
+  document.getElementById('vel-KRI-09').value='↓';
+  document.getElementById('vel-KRI-11').value='↓↓';
+  document.getElementById('vel-KRI-15').value='↓';
+  KRIs.forEach(k=>updateBadge(k.id));
+}
+
+function updateBadge(id) {
+  const kri = KRIs.find(k=>k.id===id);
+  if (!kri) return;
+  const val = parseFloat(document.getElementById('val-'+id)?.value);
+  if (isNaN(val)) { document.getElementById('badge-'+id).textContent='—'; document.getElementById('badge-'+id).className='rl-badge'; return; }
+  const s = getScore(kri,val);
+  const lvl = scoreToLevel(s);
+  const el = document.getElementById('badge-'+id);
+  el.textContent=lvl;
+  el.className='rl-badge '+lvl;
+}
+
+function calculate() {
+  const results = [];
+  let sumWV = 0, sumW = 0;
+  let critCount = 0;
+
+  KRIs.forEach(k => {
+    const val = parseFloat(document.getElementById('val-'+k.id)?.value);
+    const velSym = document.getElementById('vel-'+k.id)?.value || '→';
+    const vFactor = VEL_MAP[velSym] || 1.0;
+    const si = isNaN(val) ? 1 : getScore(k, val);
+    const lvl = scoreToLevel(si);
+    const contrib = k.weight * si * vFactor;
+    sumWV += contrib;
+    sumW += k.weight;
+    if (si === 4) critCount++;
+    results.push({kri:k, val, velSym, vFactor, si, lvl, contrib});
+  });
+
+  const pm = 1.0 + (0.5 * critCount / KRIs.length);
+  const rcri = (sumWV / sumW) * pm;
+
+  let tier;
+  if (rcri <= 1.75) tier='LOW';
+  else if (rcri <= 2.50) tier='MEDIUM';
+  else if (rcri <= 3.25) tier='HIGH';
+  else tier='CRITICAL';
+
+  lastResult = {results, sumWV, sumW, pm, rcri, tier, critCount,
+    org: document.getElementById('org-name').value,
+    period: document.getElementById('org-period').value,
+    assessor: document.getElementById('org-assessor').value,
+    timestamp: new Date()};
+
+  // Update header meta bar
+  updateHeaderMeta();
+
+  renderResults();
+  renderCompliance();
+  renderGaps();
+  renderExport();
+  showTab('results');
+}
+
+function formatPKT(date) {
+  // Pakistan Standard Time = UTC+5
+  const opts = {
+    day: '2-digit', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+    timeZone: 'Asia/Karachi'
+  };
+  const parts = new Intl.DateTimeFormat('en-GB', opts).formatToParts(date);
+  const d = Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  return `${d.day} ${d.month} ${d.year} — ${d.hour}:${d.minute} PKT`;
+}
+
+function updateHeaderMeta() {
+  if (!lastResult) return;
+  document.getElementById('last-assessment-ts').textContent = formatPKT(lastResult.timestamp);
+  document.getElementById('hm-org-name').textContent = lastResult.org || '—';
+  document.getElementById('hm-period').textContent = lastResult.period || '—';
+}
+
+function renderExecSummary() {
+  const r = lastResult;
+  if (!r) return;
+  const tierObj = TIERS.find(t=>t.tier===r.tier);
+  const box = document.getElementById('exec-summary');
+  box.style.display = 'block';
+
+  document.getElementById('exec-org').textContent = r.org || 'Unknown Organisation';
+  document.getElementById('exec-period-meta').textContent =
+    `Assessment Period: ${r.period || '—'}  ·  Assessor: ${r.assessor || document.getElementById('user-role-sel').value}`;
+
+  const scoreEl = document.getElementById('exec-score');
+  scoreEl.textContent = r.rcri.toFixed(2);
+  scoreEl.style.color = tierObj.color;
+  const tierEl = document.getElementById('exec-tier');
+  tierEl.textContent = r.tier + ' TIER';
+  tierEl.style.color = tierObj.color;
+
+  const lvlCounts = {LOW:0,MEDIUM:0,HIGH:0,CRITICAL:0};
+  r.results.forEach(x=>lvlCounts[x.lvl]++);
+  const topKRI = [...r.results].sort((a,b)=>b.contrib-a.contrib)[0];
+  const critList = r.results.filter(x=>x.si===4).map(x=>x.kri.id);
+
+  document.getElementById('exec-kpis').innerHTML = `
+    <div class="exec-kpi"><div class="ekv" style="color:#4ec98e">${lvlCounts.LOW}</div><div class="ekk">LOW KRIs</div></div>
+    <div class="exec-kpi"><div class="ekv" style="color:#f0b530">${lvlCounts.MEDIUM}</div><div class="ekk">MEDIUM KRIs</div></div>
+    <div class="exec-kpi"><div class="ekv" style="color:#e87b7b">${lvlCounts.HIGH}</div><div class="ekk">HIGH KRIs</div></div>
+    <div class="exec-kpi"><div class="ekv" style="color:#f05050">${lvlCounts.CRITICAL}</div><div class="ekk">CRITICAL KRIs</div></div>`;
+
+  // Narrative
+  let narrative = '';
+  if (r.tier === 'LOW') {
+    narrative = `${r.org} demonstrates strong regulatory compliance with an RCRI of <strong>${r.rcri.toFixed(2)}</strong>. All KRIs are within acceptable risk tolerances. Routine quarterly monitoring is sufficient. No immediate escalation is required.`;
+  } else if (r.tier === 'MEDIUM') {
+    narrative = `${r.org} shows moderate compliance risk with an RCRI of <strong>${r.rcri.toFixed(2)}</strong>. Management review is required within 30 days. ${lvlCounts.HIGH + lvlCounts.CRITICAL} KRI(s) are elevated — prioritise remediation of <strong>${topKRI.kri.id}</strong> (highest contributor at ${topKRI.contrib.toFixed(2)}).`;
+  } else if (r.tier === 'HIGH') {
+    narrative = `${r.org} is at significant regulatory risk — RCRI <strong>${r.rcri.toFixed(2)}</strong>. Board escalation is mandatory. ${r.critCount > 0 ? `<strong>${r.critCount} CRITICAL KRI${r.critCount>1?'s':''}</strong> (${critList.join(', ')}) require immediate remediation. ` : ''}A 15-day remediation plan must be submitted to SBP BFID.`;
+  } else {
+    narrative = `⚠ CRITICAL COMPLIANCE BREACH — RCRI <strong>${r.rcri.toFixed(2)}</strong>. Immediate Board session required. SBP BFID notification must be made within 24 hours. <strong>${r.critCount} CRITICAL KRI${r.critCount>1?'s':''}</strong> detected (${critList.join(', ')}). NCCIA liaison must be engaged. This assessment requires escalation under Hard Override Rule.`;
+  }
+  document.getElementById('exec-narrative').innerHTML = narrative;
+
+  // Action chips
+  const actions = [];
+  if (r.critCount > 0) actions.push({label:'⚠ Board Escalation Required', bg:'#fce8e8', fg:'#8b1a1a'});
+  if (r.tier === 'HIGH' || r.tier === 'CRITICAL') actions.push({label:'📋 15-Day Remediation Plan', bg:'#fdf0f0', fg:'#b83232'});
+  if (r.tier === 'CRITICAL') actions.push({label:'🏛 SBP BFID Notify <24h', bg:'#fce8e8', fg:'#8b1a1a'});
+  if (lvlCounts.HIGH + lvlCounts.CRITICAL > 0) actions.push({label:`🔧 ${lvlCounts.HIGH+lvlCounts.CRITICAL} KRIs Need Remediation`, bg:'#fff8e6', fg:'#c17f00'});
+  actions.push({label:`📊 ${r.period} Report`, bg:'#ebf3fb', fg:'#2a5298'});
+  document.getElementById('exec-actions').innerHTML = actions.map(a=>
+    `<span class="exec-action-chip" style="background:${a.bg};color:${a.fg}">${a.label}</span>`).join('');
+
+  document.getElementById('exec-timestamp').textContent =
+    `Generated: ${formatPKT(r.timestamp)}  ·  Role: ${document.getElementById('user-role-sel').value}  ·  KRIs Assessed: ${r.results.length}  ·  Formula: RCRI = [${r.sumWV.toFixed(2)} ÷ ${r.sumW}] × Pₘ${r.pm.toFixed(3)} = ${r.rcri.toFixed(2)}`;
+}
+
+function exportPDF() {
+  if (!lastResult) { alert('Run a calculation first.'); return; }
+  const r = lastResult;
+  const tierObj = TIERS.find(t=>t.tier===r.tier);
+  const role = document.getElementById('user-role-sel').value;
+  const ts = formatPKT(r.timestamp);
+
+  const lvlCounts = {LOW:0,MEDIUM:0,HIGH:0,CRITICAL:0};
+  r.results.forEach(x=>lvlCounts[x.lvl]++);
+
+  const tierColors = {LOW:'#1d7a4e',MEDIUM:'#c17f00',HIGH:'#b83232',CRITICAL:'#8b1a1a'};
+  const tierBgs = {LOW:'#e6f7ee',MEDIUM:'#fff8e6',HIGH:'#fdf0f0',CRITICAL:'#fce8e8'};
+
+  const tableRows = r.results.map((x,i)=>{
+    const lvlColor = {LOW:'#1d7a4e',MEDIUM:'#c17f00',HIGH:'#b83232',CRITICAL:'#8b1a1a'}[x.lvl];
+    const bg = i%2===0?'#f8fbff':'#fff';
+    return `<tr style="background:${bg}">
+      <td style="padding:6px 8px;font-family:monospace;color:#5b9bd5;font-size:10px">${x.kri.id}</td>
+      <td style="padding:6px 8px;font-size:10px;font-weight:600">${x.kri.name}</td>
+      <td style="padding:6px 8px;font-size:10px;color:#5a6a7a">${x.kri.cat}</td>
+      <td style="padding:6px 8px;font-family:monospace;font-size:10px;text-align:center">${x.kri.weight}</td>
+      <td style="padding:6px 8px;font-family:monospace;font-size:10px;text-align:center;color:${lvlColor};font-weight:700">${x.si}</td>
+      <td style="padding:6px 8px;font-size:10px;text-align:center">${x.velSym}</td>
+      <td style="padding:6px 8px;font-family:monospace;font-size:10px;text-align:center">${x.contrib.toFixed(2)}</td>
+      <td style="padding:6px 8px;text-align:center"><span style="background:${tierBgs[x.lvl]};color:${tierColors[x.lvl]};font-family:monospace;font-size:9px;font-weight:700;padding:2px 8px;border-radius:8px">${x.lvl}</span></td>
+    </tr>`;
+  }).join('');
+
+  const critItems = r.results.filter(x=>x.si>=3).sort((a,b)=>b.contrib-a.contrib)
+    .map(x=>`<li style="margin-bottom:6px;font-size:11px"><strong style="color:${x.si>=4?'#8b1a1a':'#b83232'}">[${x.lvl}] ${x.kri.id}:</strong> ${x.kri.name} — Current: ${isNaN(x.val)?'—':x.val+' '+x.kri.unit} / Target: ${x.kri.meaning[0]}</li>`).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8">
+<title>RCRI Report — ${r.org} — ${r.period}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#0d1b2a;padding:32px;max-width:900px;margin:0 auto}
+  @media print{body{padding:16px}@page{margin:1.5cm}}
+  .header{background:#0d1b2a;color:#fff;padding:24px 28px;border-radius:10px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:flex-start}
+  .logo{font-family:monospace;font-size:10px;color:#7baed4;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+  .title{font-size:18px;font-weight:700}
+  .score-box{text-align:right}
+  .score-num{font-family:monospace;font-size:44px;font-weight:700;color:${tierObj.color};line-height:1}
+  .score-tier{font-size:14px;font-weight:700;color:${tierObj.color};margin-top:2px}
+  .meta-bar{background:#1a2d42;border-radius:8px;padding:10px 16px;margin-bottom:20px;display:flex;gap:24px;flex-wrap:wrap;font-family:monospace;font-size:10px;color:#7baed4}
+  .meta-item strong{color:#b8d4ee}
+  .section{margin-bottom:24px}
+  .section-title{font-family:monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#5a6a7a;border-bottom:2px solid #d0dbe8;padding-bottom:6px;margin-bottom:12px}
+  .kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+  .kpi{border:1px solid #d0dbe8;border-radius:8px;padding:12px;text-align:center}
+  .kpi .kv{font-family:monospace;font-size:22px;font-weight:700}
+  .kpi .kk{font-size:9px;color:#5a6a7a;text-transform:uppercase;letter-spacing:.5px;margin-top:3px}
+  .narrative{background:#f4f7fb;border-left:4px solid #5b9bd5;border-radius:0 8px 8px 0;padding:12px 16px;font-size:11px;line-height:1.7;margin-bottom:16px}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{background:#0d1b2a;color:#fff;padding:8px 8px;text-align:left;font-family:monospace;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+  .formula{background:#f4f7fb;border:1px solid #d0dbe8;border-radius:8px;padding:12px 16px;font-family:monospace;font-size:11px;color:#0d1b2a;margin-bottom:16px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .action-chip{font-family:monospace;font-size:9px;padding:3px 10px;border-radius:10px;font-weight:700}
+  .footer{margin-top:32px;padding-top:12px;border-top:1px solid #d0dbe8;font-family:monospace;font-size:9px;color:#8a9aaa;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+  ul{padding-left:18px}
+</style></head><body>
+<div class="header">
+  <div>
+    <div class="logo">State Bank of Pakistan · Banking Sector · Pakistan</div>
+    <div class="title">Regulatory Compliance Risk Index (RCRI)</div>
+    <div style="font-size:11px;color:#8aaecc;margin-top:4px;font-family:monospace">Confidential — ${role} Report</div>
+  </div>
+  <div class="score-box">
+    <div class="score-num">${r.rcri.toFixed(2)}</div>
+    <div class="score-tier">${r.tier} TIER</div>
+  </div>
+</div>
+
+<div class="meta-bar">
+  <div class="meta-item">🏦 <strong>${r.org}</strong></div>
+  <div class="meta-item">📅 Period: <strong>${r.period}</strong></div>
+  <div class="meta-item">👤 Assessor: <strong>${r.assessor || role}</strong></div>
+  <div class="meta-item">🕐 Last Assessment: <strong>${ts}</strong></div>
+  <div class="meta-item">👤 Role: <strong>${role}</strong></div>
+</div>
+
+<div class="section">
+  <div class="section-title">Executive Summary</div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kv" style="color:#1d7a4e">${lvlCounts.LOW}</div><div class="kk">LOW KRIs</div></div>
+    <div class="kpi"><div class="kv" style="color:#c17f00">${lvlCounts.MEDIUM}</div><div class="kk">MEDIUM KRIs</div></div>
+    <div class="kpi"><div class="kv" style="color:#b83232">${lvlCounts.HIGH}</div><div class="kk">HIGH KRIs</div></div>
+    <div class="kpi"><div class="kv" style="color:#8b1a1a">${lvlCounts.CRITICAL}</div><div class="kk">CRITICAL KRIs</div></div>
+  </div>
+  <div class="formula">RCRI Formula: [ ${r.sumWV.toFixed(2)} ÷ ${r.sumW} ] × Pₘ ${r.pm.toFixed(3)} = ${r.rcri.toFixed(4)} → <strong>${r.rcri.toFixed(2)} (${r.tier})</strong>   |   Critical KRIs: ${r.critCount}   |   Penalty Multiplier: ${r.pm.toFixed(3)}</div>
+  ${r.tier==='HIGH'||r.tier==='CRITICAL'?`<div class="actions">
+    ${r.critCount>0?'<span class="action-chip" style="background:#fce8e8;color:#8b1a1a">⚠ Board Escalation Required</span>':''}
+    <span class="action-chip" style="background:#fdf0f0;color:#b83232">📋 15-Day Remediation Plan</span>
+    ${r.tier==='CRITICAL'?'<span class="action-chip" style="background:#fce8e8;color:#8b1a1a">🏛 SBP BFID Notify &lt;24h</span>':''}
+  </div>`:''}
+</div>
+
+${critItems?`<div class="section">
+  <div class="section-title">Priority Remediation Items</div>
+  <ul>${critItems}</ul>
+</div>`:''}
+
+<div class="section">
+  <div class="section-title">Per-KRI Detail Breakdown</div>
+  <table>
+    <thead><tr><th>KRI</th><th>Name</th><th>Category</th><th>Wᵢ</th><th>Sᵢ</th><th>Vel</th><th>W×S×V</th><th>Level</th></tr></thead>
+    <tbody>${tableRows}</tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <span>RCRI v2.0 · KRI-Based Regulatory Compliance Monitoring System · Pakistan Banking Sector</span>
+  <span>Generated: ${ts} · ${role}</span>
+</div>
+<script>window.onload=function(){window.print()}<\/script>
+</body></html>`;
+
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (!win) alert('Please allow pop-ups for this site to enable PDF export, then try again.');
+}
+
+function renderResults() {
+  const r = lastResult;
+  const tierObj = TIERS.find(t=>t.tier===r.tier);
+
+  document.getElementById('sp-score').textContent = r.rcri.toFixed(2);
+  document.getElementById('sp-score').style.color = tierObj.color;
+  document.getElementById('sp-tier').textContent = r.tier + ' TIER';
+  document.getElementById('sp-tier').style.color = tierObj.color;
+  document.getElementById('sp-meta').textContent =
+    `Σ(W×S×V) = ${r.sumWV.toFixed(2)} ÷ ${r.sumW} = ${(r.sumWV/r.sumW).toFixed(4)} × Pₘ ${r.pm.toFixed(3)}` +
+    `   |   ${r.critCount} CRITICAL KRI${r.critCount!==1?'s':''}   |   ${r.org} · ${r.period}`;
+
+  const lvlCounts = {LOW:0,MEDIUM:0,HIGH:0,CRITICAL:0};
+  r.results.forEach(x=>lvlCounts[x.lvl]++);
+  document.getElementById('sp-stats').innerHTML =
+    Object.entries(lvlCounts).map(([lvl,n])=>`
+      <div class="sp-stat">
+        <div class="sv" style="color:${lvl==='LOW'?'#4ec98e':lvl==='MEDIUM'?'#f0b530':lvl==='HIGH'?'#e87b7b':'#f05050'}">${n}</div>
+        <div class="sk">${lvl}</div>
+      </div>`).join('');
+
+  const pct = Math.min(100, ((r.rcri-1)/3)*100);
+  document.getElementById('gauge-fill').style.width = pct+'%';
+
+  document.getElementById('tier-row').innerHTML = TIERS.map(t=>{
+    const isActive = t.tier===r.tier;
+    return `<div class="tier-chip ${isActive?'active-'+t.tier:'inactive'}">
+      <div class="tc-range">${t.range}</div>
+      <div class="tc-name">${t.tier}</div>
+      <div class="tc-action">${isActive?t.action:''}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('formula-display').textContent =
+    `RCRI = [${r.sumWV.toFixed(2)} ÷ ${r.sumW}] × ${r.pm.toFixed(3)} = ${r.rcri.toFixed(4)} → ${r.rcri.toFixed(2)}`;
+  document.getElementById('formula-parts').innerHTML =
+    `<span>ΣWᵢ = ${r.sumW} · Pₘ = 1.0 + (0.5 × ${r.critCount}/${KRIs.length}) = ${r.pm.toFixed(3)}</span>`;
+
+  const tbody = document.getElementById('results-tbody');
+  tbody.innerHTML = '';
+  r.results.forEach((x,i)=>{
+    const isHigh = x.si >= 3;
+    const velColor = VEL_COLOR[x.velSym] || '#5a6a7a';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono" style="color:#5b9bd5">${i+1}</td>
+      <td style="font-weight:600">${x.kri.name}</td>
+      <td style="font-size:10px;color:#5a6a7a">${x.kri.cat}</td>
+      <td class="mono">${x.kri.weight}</td>
+      <td class="mono" style="color:${x.si>=4?'#8b1a1a':x.si>=3?'#b83232':x.si>=2?'#c17f00':'#1d7a4e'};font-weight:600">${x.si}</td>
+      <td class="mono" style="color:${velColor}">${x.velSym} ${x.vFactor.toFixed(2)}</td>
+      <td class="mono ${x.contrib>=30?'contrib-crit':x.contrib>=20?'contrib-high':''}">${x.contrib.toFixed(2)}</td>
+      <td><span class="rl-badge ${x.lvl}" style="display:inline-block">${x.lvl}</span></td>
+      <td style="font-size:10px;color:#5a6a7a">${x.kri.reg}</td>`;
+    tbody.appendChild(tr);
+  });
+  const totTr = document.createElement('tr');
+  totTr.style.background='#0d1b2a';
+  totTr.innerHTML = `
+    <td colspan="6" style="color:#fff;font-weight:600;font-family:var(--font-mono);font-size:11px;padding:8px 10px">TOTAL → RCRI = ${r.rcri.toFixed(2)}</td>
+    <td class="mono" style="color:#ffd700;font-weight:600;background:#0d1b2a">${r.sumWV.toFixed(2)}</td>
+    <td colspan="2" style="background:#0d1b2a;color:#7baed4;font-family:var(--font-mono);font-size:10px">× Pₘ ${r.pm.toFixed(3)} → ${r.tier}</td>`;
+  tbody.appendChild(totTr);
+
+  const ob = document.getElementById('override-banner');
+  const critList = r.results.filter(x=>x.si===4).map(x=>x.kri.id).join(', ');
+  if (r.critCount > 0) {
+    ob.className='override-banner show';
+    document.getElementById('override-text').textContent =
+      `${r.critCount} CRITICAL KRI${r.critCount>1?'s':''} detected (${critList}).`;
+  } else { ob.className='override-banner'; }
+
+  renderChart(r.results);
+  renderExecSummary();
+}
+
+function renderChart(results) {
+  const cats = [...new Set(KRIs.map(k=>k.cat))];
+  const labels = cats.map(c=>c.replace(' & ','\n& '));
+  const datasets = ['LOW','MEDIUM','HIGH','CRITICAL'].map((lvl,li)=>({
+    label:lvl,
+    data:cats.map(c=>results.filter(r=>r.kri.cat===c&&r.lvl===lvl).length),
+    backgroundColor:['#1d7a4e','#c17f00','#b83232','#8b1a1a'][li],
+    borderWidth:0,
+  }));
+
+  if (distChart) distChart.destroy();
+  distChart = new Chart(document.getElementById('distChart'),{
+    type:'bar',
+    data:{labels,datasets},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{x:{stacked:true,ticks:{font:{size:10}}},y:{stacked:true,ticks:{stepSize:1},max:5}},
+    }
+  });
+}
+
+function renderCompliance() {
+  const r = lastResult;
+  const regMap = {};
+  r.results.forEach(x=>{
+    const reg = x.kri.reg;
+    if (!regMap[reg]) regMap[reg]={kris:[],scores:[]};
+    regMap[reg].kris.push(x.kri.id);
+    regMap[reg].scores.push(x.si);
+  });
+
+  const grid = document.getElementById('reg-grid');
+  grid.innerHTML='';
+  Object.entries(regMap).forEach(([reg,data])=>{
+    const avg = data.scores.reduce((a,b)=>a+b,0)/data.scores.length;
+    const maxS = Math.max(...data.scores);
+    let status,statusColor,statusBg;
+    if (maxS>=4){status='BREACH';statusColor='#8b1a1a';statusBg='#fce8e8';}
+    else if (maxS>=3||avg>=2.5){status='AT RISK';statusColor='#b83232';statusBg='#fdf0f0';}
+    else if (avg>=1.75){status='MONITORING';statusColor='#c17f00';statusBg='#fff8e6';}
+    else{status='COMPLIANT';statusColor='#1d7a4e';statusBg='#e6f7ee';}
+    const fillPct = Math.min(100,((avg-1)/3)*100);
+    const fillColor = avg>=3?'#b83232':avg>=2.5?'#e8823a':avg>=1.75?'#c17f00':'#1d7a4e';
+    const card=document.createElement('div');
+    card.className='reg-card';
+    card.innerHTML=`
+      <div class="rc-head">
+        <div class="rc-name">${reg}</div>
+        <span class="rc-status" style="background:${statusBg};color:${statusColor}">${status}</span>
+      </div>
+      <div class="rc-score-bar"><div class="rc-fill" style="width:${fillPct.toFixed(0)}%;background:${fillColor}"></div></div>
+      <div class="rc-kris">${data.kris.join(' · ')} · avg score: ${avg.toFixed(2)}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+// ── Per-KRI specific regulatory consequence text ──────────────────
+const KRI_CONSEQUENCE = {
+  'KRI-01':{
+    law:'BPRD Circular No. 04/2023, §3-A | ETGRMF §2.2.1',
+    penalty:'Direct financial liability on the bank for customer losses arising from unauthorised access. SBP BFID may issue a Show Cause Notice and impose monetary penalty under Banking Companies Ordinance 1962, §83A.',
+    criminal:'No criminal liability on bank; however individual CISO may face negligence finding in SBP examination.',
+    action:'Deploy MFA on all customer-facing portals and admin systems immediately. Conduct emergency access audit. Report remediation timeline to BFID within 15 days.'
+  },
+  'KRI-02':{
+    law:'ETGRMF §2.2.1 | NCSP 2021 §3.1.2',
+    penalty:'Non-compliance with ETGRMF triggers adverse findings in SBP IT examination. Repeated failures can result in a Memorandum of Understanding (MoU) with SBP requiring quarterly compliance attestation.',
+    criminal:'No direct criminal liability. Regulatory sanction escalates to Board-level remediation order.',
+    action:'Complete all overdue PAR cycles within 30 days. Update IAM calendar. Submit evidence of completion to BFID.'
+  },
+  'KRI-03':{
+    law:'BPRD Circular No. 04/2023, §3-A-viii',
+    penalty:'Banks are financially liable for losses resulting from bypassed cooling-off periods. SBP circular creates a strict liability standard — the bank bears the loss regardless of whether the customer authorised the transaction.',
+    criminal:'No criminal liability for the bank; however bypasses executed by staff may constitute misconduct under Employment terms.',
+    action:'Immediately audit all bypass incidents. Compensate affected customers. Hard-code the 2-hour hold — no staff override capability permitted.'
+  },
+  'KRI-04':{
+    law:'BPRD Circular No. 04/2023, §3-A & §3-A-v',
+    penalty:'Failure to verify via NADRA Verisys means the bank cannot prove customer identity at channel activation — eliminating its defence against fraud claims. Financial liability for resulting fraud falls on the bank.',
+    criminal:'No direct criminal provision. Civil liability to customers for identity fraud losses.',
+    action:'Audit NADRA Verisys API integration. For exceptions, ensure facial recognition + live document verification is active. Report verification failure root cause to BFID.'
+  },
+  'KRI-05':{
+    law:'BPRD Circular No. 04/2023, §3-E-i | ETGRMF §2.2.5',
+    penalty:'Unencrypted customer data constitutes a data breach risk. Under SBP BFID examination, absence of AES-256 encryption is classified as a Critical finding, triggering mandatory remediation within 30 days and potential financial penalty.',
+    criminal:'If unencrypted data is exfiltrated, PECA 2016 §14 (electronic fraud) and §17 (cyberterrorism if CII) expose the bank to regulatory referral to NCCIA.',
+    action:'Run emergency AES-256 encryption rollout on all critical DB instances. Engage DBA team. Submit encrypted database inventory to BFID within 15 days.'
+  },
+  'KRI-06':{
+    law:'BPRD Circular No. 04/2023, §3-E-i | ETGRMF §2.2.5',
+    penalty:'Unencrypted data in transit violates SBP\'s explicit technical mandate. An adverse examination finding requires board-certified remediation plan. Persistent non-compliance risks suspension of digital banking licence.',
+    criminal:'No direct criminal provision. Regulatory sanction is primary enforcement mechanism.',
+    action:'Enforce TLS 1.3 on all APIs, gateways, and proxies. Disable TLS 1.0/1.1 immediately. Run proxy log audit to confirm compliance.'
+  },
+  'KRI-07':{
+    law:'PECA 2016, §32(1) — 12-month mandatory log retention | ETGRMF §5',
+    penalty:'Failure to retain logs for 12 months is a direct statutory violation of PECA §32(1). NCCIA can issue a production order and, if the bank cannot produce records, this constitutes contempt of an investigation — criminal liability under PECA §44 (obstruction).',
+    criminal:'PECA §44: Obstruction of investigation — up to 1 year imprisonment and/or PKR 1 million fine for the responsible officer.',
+    action:'Activate immutable log retention immediately for all missing sources. Implement legal hold procedure. Designate a custodian officer. Report compliance status to NCCIA liaison within 48 hours.'
+  },
+  'KRI-08':{
+    law:'nCERT/PKCERT Regulations 2023, §VDM(3) | BPRD Circular 07/2016, Para 4',
+    penalty:'nCERT Regulations create a binding obligation for SIEM deployment. Gaps in SIEM coverage leave the bank unable to demonstrate continuous monitoring — a core requirement under SBP BFID examinations. Adverse finding triggers mandatory corrective action plan.',
+    criminal:'No direct criminal liability. Regulatory sanction by nCERT and SBP BFID.',
+    action:'Onboard all unmonitored critical assets to SIEM within 30 days. Submit asset inventory with SIEM coverage status to BFID.'
+  },
+  'KRI-09':{
+    law:'nCERT/PKCERT Regulations 2023, §IM | BPRD Circular 07/2016, Para 4.3',
+    penalty:'High MTTD directly causes a cascading violation: if detection exceeds the NCCIA reporting window, the bank automatically breaches PECA Amendment 2025 §7 reporting deadline. SBP examination treats MTTD as a proxy for SOC effectiveness.',
+    criminal:'Indirect: if delayed detection causes delayed NCCIA reporting, PECA Amendment 2025 §7 criminal liability is triggered for the reporting delay.',
+    action:'Tune SIEM detection rules. Reduce false positive noise. Implement automated P1 escalation. Target MTTD under 4 hours. Report SOC performance metrics to BFID quarterly.'
+  },
+  'KRI-10':{
+    law:'PECA Amendment Act 2025, §7 & §30 | nCERT Regulations 2023, §IM',
+    penalty:'Failure to report cyber incidents to NCCIA within the mandated window is a direct criminal offence under the PECA Amendment Act 2025. This is the most severe individual KRI consequence in the framework.',
+    criminal:'PECA Amendment 2025 §7: Criminal liability — up to 3 years imprisonment and/or PKR 5 million fine for the designated responsible officer (typically CISO or CEO). NCCIA may also freeze bank accounts pending investigation under §30.',
+    action:'Update IRP playbook with NCCIA notification template immediately. Pre-designate a 24/7 NCCIA liaison officer. Register on NCCIA portal. Test reporting chain within 48 hours.'
+  },
+  'KRI-11':{
+    law:'nCERT/PKCERT Regulations 2023, §CTI(vii) & §HSA | BPRD Circular 07/2016, Para 4.3',
+    penalty:'nCERT Regulations define mandatory remediation timelines for known exploited vulnerabilities. Failure to patch within the defined window — especially after a nCERT advisory — exposes the bank to a finding of wilful negligence in any post-breach investigation. SBP BFID imposes financial penalty for persistent vulnerability gaps.',
+    criminal:'If an unpatched vulnerability is exploited and results in data theft, PECA §14 (electronic fraud) and §17 (cyberterrorism) may be applied. Individual CISO faces personal liability for negligent risk management.',
+    action:'Invoke emergency patch schedule for all CVSS ≥9.0 CVEs. Engage vulnerability management team. Report patch status to nCERT and BFID within 15 days of advisory publication.'
+  },
+  'KRI-12':{
+    law:'BPRD Circular No. 07/2016, Para 3 | NCSP 2021, §3.1.2',
+    penalty:'Failure to conduct bi-annual Board cyber review is a direct violation of BPRD Circular 07/2016. SBP BFID examination records this as a governance failure. Board members may be personally cited in examination findings, affecting their fitness and propriety assessment.',
+    criminal:'No criminal liability. Regulatory sanction — personal adverse finding against Board members.',
+    action:'Schedule emergency Board cyber review. Prepare briefing pack using current RCRI results. Minutes must be retained for SBP inspection. Next review cannot be missed.'
+  },
+  'KRI-13':{
+    law:'BPRD Circular No. 07/2016, Para 4.3 | nCERT Regulations 2023, §VDM',
+    penalty:'Overdue penetration testing means the bank cannot demonstrate it has tested its defences — SBP examination treats this as a control gap. If a breach occurs during the overdue period, the bank loses its "reasonable care" defence in any regulatory or civil proceeding.',
+    criminal:'No direct criminal liability. Significantly worsens regulatory position in post-breach investigation.',
+    action:'Engage a CREST-certified pentest firm immediately. Submit pentest scope to SBP BFID per BPRD 07/2016 Para 4.3. Critical findings must be remediated within 90 days.'
+  },
+  'KRI-14':{
+    law:'ETGRMF §6.3 & §6.4 | BPRD Circular No. 05/2017',
+    penalty:'Failure to achieve the ≤4hr RTO in DR drills constitutes a direct violation of ETGRMF §6.3. An unresolved BCP/DR gap is a BFID examination critical finding. If a real disaster occurs and recovery exceeds RTO, the bank faces financial liability for customer losses and possible suspension of digital banking operations.',
+    criminal:'No direct criminal liability. Regulatory and civil liability for customer losses during extended outages.',
+    action:'Schedule BCP/DR re-drill with corrected procedures. Identify RTO failure root causes. Submit corrected DR plan to SBP BFID with Board sign-off within 30 days.'
+  },
+  'KRI-15':{
+    law:'PECA Amendment Act 2025, §31 & §33 | Anti-Money Laundering Act 2010 | PECA 2016, §31 & §33',
+    penalty:'Cyber-enabled fraud is now an AML predicate offence under PECA Amendment 2025. Failure to file STR within the required timeline with the Financial Monitoring Unit (FMU) violates the AML Act 2010. The bank faces AML regulatory action from the FMU and SBP simultaneously — both AML and cybercrime regulators are engaged.',
+    criminal:'AML Act 2010: PKR 5 million fine per unreported transaction. PECA Amendment 2025 §31: criminal liability for the Compliance Officer for wilful failure to report. FMU may also report the bank to FATF compliance reviewers, with implications for Pakistan\'s grey-list status.',
+    action:'Update AML/CFT policy to include cyber fraud typologies. Train CISO-CCO joint response team immediately. File all overdue STRs within 24 hours. Establish a cyber-fraud-to-STR pipeline with a maximum 3-day SLA.'
+  },
+};
+
+function renderGaps() {
+  const r = lastResult;
+  const ul = document.getElementById('gap-list');
+  ul.innerHTML='';
+  const gaps = r.results.filter(x=>x.si>=2).sort((a,b)=>{
+    if (b.si!==a.si) return b.si-a.si;
+    return b.contrib-a.contrib;
+  });
+  if (!gaps.length){
+    ul.innerHTML='<li class="no-results"><div class="nr-icon">✓</div>No significant gaps detected — all KRIs within tolerance</li>';
+    return;
+  }
+  const icons={CRITICAL:'▲',HIGH:'▲',MEDIUM:'◆'};
+  gaps.forEach(x=>{
+    const csq = KRI_CONSEQUENCE[x.kri.id];
+    const velNote = x.vFactor>1.0?` Velocity ${x.velSym} (×${x.vFactor}) — control is degrading.`:'';
+    const iconColor = x.si>=4?'#8b1a1a':x.si>=3?'#b83232':'#c17f00';
+
+    let consequenceHTML = '';
+    if (csq) {
+      const crimHTML = (x.si >= 3 && csq.criminal)
+        ? `<div style="margin-top:5px"><span class="csq-penalty">⚖ Criminal exposure: </span>${csq.criminal}</div>` : '';
+      consequenceHTML = `
+        <div class="consequence-box csq-${x.lvl}">
+          <div class="csq-law">📋 ${csq.law}</div>
+          <div><span class="csq-penalty">⚠ Consequence: </span>${csq.penalty}</div>
+          ${crimHTML}
+          <div class="csq-action-required">Required action: ${csq.action}</div>
+        </div>`;
+    }
+
+    const li = document.createElement('li');
+    li.className = `gap-item sev-${x.lvl}`;
+    li.innerHTML = `
+      <div class="gap-icon" style="color:${iconColor}">${icons[x.lvl]||'◆'}</div>
+      <div class="gap-body" style="flex:1">
+        <div class="gap-title">${x.kri.id} — ${x.kri.name}</div>
+        <div class="gap-detail">
+          Current value: <strong>${isNaN(x.val)?'—':x.val+' '+x.kri.unit}</strong>.
+          Target: ${x.kri.meaning[0]}.${velNote}
+          Weighted RCRI contribution: ${x.contrib.toFixed(2)} / ${r.sumWV.toFixed(2)} total.
+        </div>
+        ${consequenceHTML}
+      </div>`;
+    ul.appendChild(li);
+  });
+}
+
+function renderExport() {
+  const r = lastResult;
+  if (!r) return;
+  const lines = [
+    `RCRI COMPLIANCE REPORT`,
+    `Organisation: ${r.org}   Period: ${r.period}   Assessor: ${r.assessor||'N/A'}`,
+    `Generated: ${new Date().toISOString().slice(0,10)}`,
+    ``,
+    `OVERALL RCRI: ${r.rcri.toFixed(2)} — ${r.tier} TIER`,
+    `Formula: [${r.sumWV.toFixed(2)} ÷ ${r.sumW}] × Pₘ${r.pm.toFixed(3)} = ${r.rcri.toFixed(4)}`,
+    `CRITICAL KRIs: ${r.critCount}`,
+    ``,
+    `KRI DETAIL:`,
+    `ID,Name,Category,Weight,Value,Score,Velocity,V-Factor,Contribution,Level,Regulatory Reference`,
+    ...r.results.map(x=>`${x.kri.id},"${x.kri.name}","${x.kri.cat}",${x.kri.weight},${isNaN(x.val)?'N/A':x.val},${x.si},"${x.velSym}",${x.vFactor},${x.contrib.toFixed(2)},${x.lvl},"${x.kri.ref}"`),
+    ``,
+    `PRIORITY REMEDIATION ITEMS:`,
+    ...r.results.filter(x=>x.si>=3).sort((a,b)=>b.contrib-a.contrib)
+      .map(x=>`  [${x.lvl}] ${x.kri.id}: ${x.kri.name} — Target: ${x.kri.meaning[0]}`)
+  ];
+  document.getElementById('export-preview').style.display='block';
+  document.getElementById('export-preview').textContent = lines.join('\n');
+}
+
+function exportCSV() {
+  if (!lastResult) { alert('Run calculation first.'); return; }
+  const r = lastResult;
+  const rows=[
+    ['RCRI Report',r.org,r.period,`Score: ${r.rcri.toFixed(2)}`,r.tier],
+    ['ID','Name','Category','Weight','Value','Score (Sᵢ)','Velocity','V-Factor','Contribution','Level','Regulatory Reference'],
+    ...r.results.map(x=>[x.kri.id,x.kri.name,x.kri.cat,x.kri.weight,isNaN(x.val)?'N/A':x.val,x.si,x.velSym,x.vFactor,x.contrib.toFixed(2),x.lvl,x.kri.ref])
+  ];
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`RCRI_Report_${r.org.replace(/\s+/g,'_')}_${r.period.replace(/\s+/g,'_')}.csv`;
+  a.click();
+}
+
+function exportText() {
+  const el=document.getElementById('export-preview');
+  if (!el.textContent) { alert('Run calculation first.'); return; }
+  navigator.clipboard.writeText(el.textContent).then(()=>alert('Report copied to clipboard.'));
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const el = document.getElementById('tab-'+tab);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    const t = b.textContent.toLowerCase();
+    if(
+      (tab==='input' && t.includes('kri input')) ||
+      (tab==='results' && t.includes('risk score')) ||
+      (tab==='scenario' && t.includes('scenario')) ||
+      (tab==='remediation' && t.includes('remediation')) ||
+      (tab==='compliance' && t.includes('compliance')) ||
+      (tab==='gaps' && t.includes('gap')) ||
+      (tab==='export' && t.includes('export'))
+    ) b.classList.add('active');
+  });
+}
+
+buildInputGrid();
+
+/* ══════════════════════════════════════════════════════════════════
+   SCENARIO SIMULATOR
+══════════════════════════════════════════════════════════════════ */
+
+// Preset scenarios from Assignment 2 paper + extras
+const PRESETS = [
+  {
+    icon:'🎣',
+    name:'Coordinated Phishing Attack',
+    desc:'Simulates a phishing campaign targeting digital banking credentials — as referenced in Assignment 2 scenario analysis. Raises RCRI to ~2.90 (HIGH).',
+    overrides:{
+      'KRI-01':{si:3,vel:'↓'},   // MFA gaps exploited
+      'KRI-09':{si:3,vel:'↓'},   // MTTD degrades
+      'KRI-10':{si:3,vel:'↓'},   // Reporting delay
+      'KRI-15':{si:3,vel:'↓'},   // STR filing stress
+    }
+  },
+  {
+    icon:'🔑',
+    name:'Privileged Access Breach',
+    desc:'Insider threat or compromised admin credential. Board escalation triggered under Hard Override Rule.',
+    overrides:{
+      'KRI-02':{si:4,vel:'↓↓'},
+      'KRI-03':{si:4,vel:'↓'},
+      'KRI-07':{si:4,vel:'↓'},
+      'KRI-09':{si:3,vel:'↓'},
+    }
+  },
+  {
+    icon:'🩹',
+    name:'Full Remediation — All HIGH/CRITICAL Fixed',
+    desc:'What if every non-compliant KRI were brought to LOW? Shows maximum possible RCRI improvement.',
+    overrides:'fix-all'
+  },
+  {
+    icon:'⚡',
+    name:'Fix Top 3 Only (Quick Win)',
+    desc:'Fixes only the three highest-contributing KRIs to LOW. Shows realistic short-term RCRI improvement.',
+    overrides:'fix-top3'
+  },
+  {
+    icon:'🏦',
+    name:'SBP BFID Examination Stress Test',
+    desc:'Simulates worst-case findings from SBP thematic review: log retention, SIEM gaps, and pentest overdue.',
+    overrides:{
+      'KRI-07':{si:4,vel:'↓↓'},
+      'KRI-08':{si:3,vel:'↓'},
+      'KRI-13':{si:3,vel:'↓'},
+      'KRI-12':{si:3,vel:'→'},
+    }
+  },
+  {
+    icon:'🛡️',
+    name:'Zero-Day Vulnerability Response',
+    desc:'Critical CVE with no available patch. Remediation delay goes critical; MTTD and reporting under pressure.',
+    overrides:{
+      'KRI-11':{si:4,vel:'↓↓'},
+      'KRI-09':{si:4,vel:'↓'},
+      'KRI-10':{si:3,vel:'↓'},
+      'KRI-08':{si:3,vel:'→'},
+    }
+  },
+];
+
+let simOverrides = {};  // { 'KRI-01': {si:3, vel:'↓'}, ... }
+let activePreset = null;
+let remChart = null;
+
+function buildPresetGrid() {
+  const grid = document.getElementById('preset-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  PRESETS.forEach((p, idx) => {
+    const card = document.createElement('div');
+    card.className = 'preset-card';
+    card.id = 'preset-card-'+idx;
+
+    // Compute simulated RCRI for preview label
+    let prevLabel = '';
+    if (lastResult) {
+      const simR = computeSimRCRI(resolvePresetOverrides(p));
+      const diff = simR.rcri - lastResult.rcri;
+      const sign = diff > 0 ? '+' : '';
+      const col = diff > 0.05 ? '#b83232' : diff < -0.05 ? '#1d7a4e' : '#5a6a7a';
+      prevLabel = `<span class="pc-badge" style="background:${diff>0.05?'#fdf0f0':diff<-0.05?'#e6f7ee':'#f4f7fb'};color:${col}">
+        RCRI ${sign}${diff.toFixed(2)} → ${simR.rcri.toFixed(2)} (${simR.tier})</span>`;
+    }
+
+    card.innerHTML = `
+      <div class="pc-icon">${p.icon}</div>
+      <div class="pc-name">${p.name}</div>
+      <div class="pc-desc">${p.desc}</div>
+      ${prevLabel}`;
+    card.onclick = () => applyPreset(idx);
+    grid.appendChild(card);
+  });
+}
+
+function resolvePresetOverrides(preset) {
+  if (preset.overrides === 'fix-all') {
+    const o = {};
+    lastResult.results.forEach(x => {
+      if (x.si > 1) o[x.kri.id] = {si:1, vel:'↑'};
+    });
+    return o;
+  }
+  if (preset.overrides === 'fix-top3') {
+    const sorted = [...lastResult.results]
+      .filter(x => x.si > 1)
+      .sort((a,b) => b.contrib - a.contrib)
+      .slice(0, 3);
+    const o = {};
+    sorted.forEach(x => { o[x.kri.id] = {si:1, vel:'↑'}; });
+    return o;
+  }
+  return preset.overrides;
+}
+
+function applyPreset(idx) {
+  if (!lastResult) return;
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active-preset'));
+  document.getElementById('preset-card-'+idx).classList.add('active-preset');
+  activePreset = idx;
+  simOverrides = resolvePresetOverrides(PRESETS[idx]);
+  renderSimOverridePills();
+  runSimulation();
+}
+
+function computeSimRCRI(overrides) {
+  if (!lastResult) return null;
+  let sumWV = 0, sumW = 0, critCount = 0;
+  const changedRows = [];
+
+  lastResult.results.forEach(x => {
+    const ov = overrides[x.kri.id];
+    const si = ov ? ov.si : x.si;
+    const velSym = ov ? ov.vel : x.velSym;
+    const vFactor = VEL_MAP[velSym] || 1.0;
+    const contrib = x.kri.weight * si * vFactor;
+    sumWV += contrib;
+    sumW += x.kri.weight;
+    if (si === 4) critCount++;
+    if (ov) changedRows.push({kri:x.kri, baseSi:x.si, baseContrib:x.contrib, newSi:si, newContrib:contrib, velSym});
+  });
+
+  const pm = 1.0 + (0.5 * critCount / KRIs.length);
+  const rcri = (sumWV / sumW) * pm;
+  let tier;
+  if (rcri <= 1.75) tier='LOW';
+  else if (rcri <= 2.50) tier='MEDIUM';
+  else if (rcri <= 3.25) tier='HIGH';
+  else tier='CRITICAL';
+
+  return {rcri, tier, pm, sumWV, sumW, critCount, changedRows};
+}
+
+function addSimOverride() {
+  const kriId = document.getElementById('sim-kri-sel').value;
+  const si = parseInt(document.getElementById('sim-score-sel').value);
+  const vel = document.getElementById('sim-vel-sel').value;
+  if (!kriId) { alert('Select a KRI first.'); return; }
+  simOverrides[kriId] = {si, vel};
+  activePreset = null;
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active-preset'));
+  renderSimOverridePills();
+  runSimulation();
+}
+
+function removeOverride(kriId) {
+  delete simOverrides[kriId];
+  renderSimOverridePills();
+  if (Object.keys(simOverrides).length > 0) runSimulation();
+  else {
+    document.getElementById('sim-result-wrap').style.display='none';
+    document.getElementById('active-overrides-wrap').style.display='none';
+  }
+}
+
+function clearSimOverrides() {
+  simOverrides = {};
+  activePreset = null;
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active-preset'));
+  renderSimOverridePills();
+  document.getElementById('sim-result-wrap').style.display='none';
+  document.getElementById('active-overrides-wrap').style.display='none';
+}
+
+function renderSimOverridePills() {
+  const wrap = document.getElementById('active-overrides-wrap');
+  const container = document.getElementById('active-overrides');
+  const keys = Object.keys(simOverrides);
+  if (!keys.length) { wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  container.innerHTML = keys.map(id => {
+    const ov = simOverrides[id];
+    const kri = KRIs.find(k=>k.id===id);
+    const lvl = scoreToLevel(ov.si);
+    const lvlColor = ov.si>=4?'#8b1a1a':ov.si>=3?'#b83232':ov.si>=2?'#c17f00':'#1d7a4e';
+    return `<span class="override-pill">
+      <span style="color:var(--sky)">${id}</span>
+      <span>${kri?kri.name.slice(0,30)+'…':id}</span>
+      <span style="color:${lvlColor};font-weight:700">Sᵢ=${ov.si} (${lvl})</span>
+      <span style="color:${VEL_COLOR[ov.vel]||'#5a6a7a'}">${ov.vel}</span>
+      <span class="op-remove" onclick="removeOverride('${id}')">×</span>
+    </span>`;
+  }).join('');
+}
+
+function runSimulation() {
+  if (!lastResult || !Object.keys(simOverrides).length) return;
+  const sim = computeSimRCRI(simOverrides);
+  if (!sim) return;
+
+  document.getElementById('sim-result-wrap').style.display='block';
+
+  const baseTierObj = TIERS.find(t=>t.tier===lastResult.tier);
+  const simTierObj  = TIERS.find(t=>t.tier===sim.tier);
+  const delta = sim.rcri - lastResult.rcri;
+  const deltaSign = delta >= 0 ? '+' : '';
+  const deltaColor = delta > 0.05 ? '#b83232' : delta < -0.05 ? '#1d7a4e' : '#5a6a7a';
+
+  document.getElementById('sim-base-score').textContent = lastResult.rcri.toFixed(2);
+  document.getElementById('sim-base-score').style.color = baseTierObj.color;
+  document.getElementById('sim-base-tier').textContent = lastResult.tier;
+  document.getElementById('sim-base-tier').style.color = baseTierObj.color;
+
+  document.getElementById('sim-new-score').textContent = sim.rcri.toFixed(2);
+  document.getElementById('sim-new-score').style.color = simTierObj.color;
+  document.getElementById('sim-new-tier').textContent = sim.tier + ' TIER';
+
+  document.getElementById('sim-delta').textContent = deltaSign + delta.toFixed(2);
+  document.getElementById('sim-delta').style.color = deltaColor;
+  document.getElementById('sim-delta-label').textContent = delta < 0 ? '▼ improvement' : delta > 0 ? '▲ worsening' : 'no change';
+  document.getElementById('sim-delta-label').style.color = deltaColor;
+
+  document.getElementById('sim-formula-out').textContent =
+    `Simulated: [${sim.sumWV.toFixed(2)} ÷ ${sim.sumW}] × Pₘ${sim.pm.toFixed(3)} = ${sim.rcri.toFixed(4)}   |   ` +
+    `Baseline: ${lastResult.rcri.toFixed(2)}   |   Delta: ${deltaSign}${delta.toFixed(4)}   |   Critical KRIs: ${sim.critCount}`;
+
+  // Diff table
+  const tbody = document.getElementById('sim-diff-tbody');
+  tbody.innerHTML = '';
+  if (!sim.changedRows.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--mid);padding:16px">No changes from baseline</td></tr>';
+  } else {
+    sim.changedRows.forEach(r => {
+      const chg = r.newContrib - r.baseContrib;
+      const chgSign = chg >= 0 ? '+' : '';
+      const chgColor = chg > 0 ? '#b83232' : '#1d7a4e';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="mono" style="color:var(--sky)">${r.kri.id}</td>
+        <td style="font-weight:600;font-size:11px">${r.kri.name}</td>
+        <td class="mono" style="color:${r.baseSi>=4?'#8b1a1a':r.baseSi>=3?'#b83232':r.baseSi>=2?'#c17f00':'#1d7a4e'}">${r.baseSi} (${scoreToLevel(r.baseSi)})</td>
+        <td class="mono" style="color:${r.newSi>=4?'#8b1a1a':r.newSi>=3?'#b83232':r.newSi>=2?'#c17f00':'#1d7a4e'};font-weight:700">${r.newSi} (${scoreToLevel(r.newSi)})</td>
+        <td class="mono">${r.baseContrib.toFixed(2)}</td>
+        <td class="mono">${r.newContrib.toFixed(2)}</td>
+        <td class="mono" style="color:${chgColor};font-weight:700">${chgSign}${chg.toFixed(2)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+}
+
+function updateSimPreview() { /* live preview placeholder */ }
+
+function populateSimKRISelect() {
+  const sel = document.getElementById('sim-kri-sel');
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— choose KRI —</option>';
+  KRIs.forEach(k => {
+    sel.innerHTML += `<option value="${k.id}">${k.id} — ${k.name}</option>`;
+  });
+}
+
+function exportScenario() {
+  if (!lastResult || !Object.keys(simOverrides).length) { alert('Run a simulation first.'); return; }
+  const sim = computeSimRCRI(simOverrides);
+  const delta = sim.rcri - lastResult.rcri;
+  const lines = [
+    'RCRI SCENARIO ANALYSIS REPORT',
+    `Organisation: ${lastResult.org}   Period: ${lastResult.period}`,
+    `Generated: ${new Date().toISOString().slice(0,10)}`,
+    '',
+    `BASELINE RCRI: ${lastResult.rcri.toFixed(2)} (${lastResult.tier})`,
+    `SIMULATED RCRI: ${sim.rcri.toFixed(2)} (${sim.tier})`,
+    `DELTA: ${delta>=0?'+':''}${delta.toFixed(2)}`,
+    '',
+    'OVERRIDDEN KRIs:',
+    ...Object.entries(simOverrides).map(([id,ov])=>{
+      const k=KRIs.find(x=>x.id===id);
+      return `  ${id} — ${k?k.name:'?'}: forced Sᵢ=${ov.si} (${scoreToLevel(ov.si)}), Velocity=${ov.vel}`;
+    }),
+    '',
+    'CHANGED CONTRIBUTIONS:',
+    ...sim.changedRows.map(r=>`  ${r.kri.id}: ${r.baseContrib.toFixed(2)} → ${r.newContrib.toFixed(2)} (${r.newContrib>=r.baseContrib?'+':''}${(r.newContrib-r.baseContrib).toFixed(2)})`)
+  ];
+  const blob = new Blob([lines.join('\n')], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `RCRI_Scenario_${lastResult.org.replace(/\s+/g,'_')}.txt`;
+  a.click();
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   REMEDIATION PRIORITY RANKER
+══════════════════════════════════════════════════════════════════ */
+
+// Effort estimates and fix actions per KRI
+const KRI_META = {
+  'KRI-01':{effort:'medium',urgency:'48h',action:'Deploy MFA on all admin/customer portals. Enforce via ETGRMF §2.2.1 mandatory control.'},
+  'KRI-02':{effort:'low',urgency:'30d',action:'Schedule overdue PAR cycles. Update IAM calendar. Assign PAR owners.'},
+  'KRI-03':{effort:'low',urgency:'imm',action:'Hard-code cooling-off in activation workflow. Remove any staff bypass capability.'},
+  'KRI-04':{effort:'medium',urgency:'30d',action:'Audit NADRA Verisys API integration. Review exception handling for non-resident customers.'},
+  'KRI-05':{effort:'high',urgency:'30d',action:'Run AES-256 encryption rollout across all critical DB instances. Engage DBA team.'},
+  'KRI-06':{effort:'medium',urgency:'30d',action:'Enforce TLS 1.3 on all APIs and proxies. Disable legacy TLS 1.0/1.1. Run proxy log audit.'},
+  'KRI-07':{effort:'medium',urgency:'imm',action:'Activate immutable log retention for all missing sources. Legal hold procedure per PECA §32.'},
+  'KRI-08':{effort:'high',urgency:'48h',action:'Onboard remaining critical assets to SIEM. Engage SOC team for asset inventory review.'},
+  'KRI-09':{effort:'high',urgency:'48h',action:'Tune SIEM alert rules. Reduce noise-to-signal ratio. Add automated escalation for P1 events.'},
+  'KRI-10':{effort:'low',urgency:'imm',action:'Update IRP playbook with NCCIA notification template. Pre-designate 24/7 liaison officer.'},
+  'KRI-11':{effort:'high',urgency:'48h',action:'Emergency patch schedule for all CVSS ≥9.0 CVEs. Engage vulnerability management team.'},
+  'KRI-12':{effort:'low',urgency:'30d',action:'Schedule Board cyber review agenda item. Prepare briefing pack from current RCRI results.'},
+  'KRI-13':{effort:'medium',urgency:'30d',action:'Engage CREST-certified pentest firm. Submit scope to SBP BFID per BPRD 07/2016 Para 4.3.'},
+  'KRI-14':{effort:'medium',urgency:'q',action:'Schedule BCP/DR drill within 6 months. Test ≤4hr RTO for core banking. Board sign-off required.'},
+  'KRI-15':{effort:'low',urgency:'48h',action:'Update AML/CFT policy. Train CISO-CCO joint response team. File overdue STRs immediately.'},
+};
+
+const EFFORT_LABEL = {low:'Low',medium:'Medium',high:'High'};
+const EFFORT_CLASS = {low:'effort-low',medium:'effort-med',high:'effort-high'};
+const URG_LABEL = {imm:'Immediate',['48h']:'Within 48 hrs',['30d']:'Within 30 days',q:'Next quarter'};
+const URG_CLASS = {imm:'urg-imm',['48h']:'urg-48h',['30d']:'urg-30d',q:'urg-q'};
+
+function renderRemediation() {
+  if (!lastResult) return;
+
+  document.getElementById('rem-no-base').style.display='none';
+  document.getElementById('rem-main').style.display='block';
+
+  // For each KRI currently above LOW, compute RCRI drop if fixed to LOW (Sᵢ=1, Vᵢ=0.80)
+  const fixable = lastResult.results
+    .filter(x => x.si > 1)
+    .map(x => {
+      // Compute simulated RCRI with just this KRI fixed
+      const ov = {};
+      ov[x.kri.id] = {si:1, vel:'↑'};
+      const sim = computeSimRCRI(ov);
+      const drop = lastResult.rcri - sim.rcri;
+      const dropPct = (drop / (lastResult.rcri - 1.0)) * 100; // % of headroom used
+      return {x, sim, drop, dropPct};
+    })
+    .sort((a,b) => b.drop - a.drop);
+
+  if (!fixable.length) {
+    document.getElementById('rem-tbody').innerHTML =
+      '<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--mid)">🎉 All KRIs are at LOW — no remediation needed!</td></tr>';
+    document.getElementById('rem-summary').innerHTML = '';
+    return;
+  }
+
+  const totalMaxDrop = fixable.reduce((s,f)=>s+f.drop, 0);
+  const maxSingleDrop = fixable[0].drop;
+
+  // Summary stats
+  document.getElementById('rem-summary').innerHTML = `
+    <div class="rem-stat-card"><div class="rsv">${fixable.length}</div><div class="rsk">KRIs to fix</div></div>
+    <div class="rem-stat-card"><div class="rsv" style="color:var(--green)">-${totalMaxDrop.toFixed(2)}</div><div class="rsk">Max RCRI drop (all fixed)</div></div>
+    <div class="rem-stat-card"><div class="rsv" style="color:var(--green)">-${maxSingleDrop.toFixed(2)}</div><div class="rsk">Biggest single fix gain</div></div>
+    <div class="rem-stat-card"><div class="rsv" style="color:var(--sky)">${fixable[0].x.kri.id}</div><div class="rsk">Fix this first</div></div>
+    <div class="rem-stat-card"><div class="rsv">${(lastResult.rcri - totalMaxDrop).toFixed(2)}</div><div class="rsk">RCRI if all fixed</div></div>`;
+
+  // Table
+  const tbody = document.getElementById('rem-tbody');
+  tbody.innerHTML = '';
+  const maxBarDrop = fixable[0].drop;
+
+  fixable.forEach((f, idx) => {
+    const rank = idx + 1;
+    const pbClass = rank===1?'pb-1':rank===2?'pb-2':rank===3?'pb-3':'pb-n';
+    const meta = KRI_META[f.x.kri.id] || {effort:'medium',urgency:'30d',action:'Review and remediate per regulatory reference.'};
+    const barWidth = Math.max(4, (f.drop / maxBarDrop) * 120);
+    const pct = totalMaxDrop > 0 ? (f.drop / totalMaxDrop * 100).toFixed(1) : '0.0';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="priority-badge ${pbClass}">${rank}</span></td>
+      <td class="mono" style="color:var(--sky);font-weight:600">${f.x.kri.id}</td>
+      <td style="font-weight:600;font-size:11px">${f.x.kri.name}</td>
+      <td style="font-size:10px;color:var(--mid)">${f.x.kri.cat}</td>
+      <td><span class="rl-badge ${f.x.lvl}">${f.x.lvl}</span></td>
+      <td>
+        <div class="drop-bar-wrap">
+          <div class="drop-bar" style="width:${barWidth.toFixed(0)}px"></div>
+          <span class="drop-val">-${f.drop.toFixed(3)}</span>
+        </div>
+      </td>
+      <td class="mono" style="color:var(--green);font-weight:600">${pct}%</td>
+      <td><span class="effort-badge ${EFFORT_CLASS[meta.effort]}">${EFFORT_LABEL[meta.effort]}</span></td>
+      <td><span class="urgency-badge ${URG_CLASS[meta.urgency]}">${URG_LABEL[meta.urgency]}</span></td>
+      <td class="fix-action">${meta.action}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Cumulative gain chart
+  renderRemChart(fixable);
+}
+
+function renderRemChart(fixable) {
+  // Cumulative RCRI after fixing top N KRIs in order
+  const labels = [];
+  const data = [];
+  let cumOverrides = {};
+  fixable.forEach((f, idx) => {
+    cumOverrides[f.x.kri.id] = {si:1, vel:'↑'};
+    const sim = computeSimRCRI({...cumOverrides});
+    labels.push(`Fix #${idx+1}\n${f.x.kri.id}`);
+    data.push(parseFloat(sim.rcri.toFixed(3)));
+  });
+
+  // Add baseline at start
+  labels.unshift('Baseline');
+  data.unshift(parseFloat(lastResult.rcri.toFixed(3)));
+
+  const tierColors = data.map(v =>
+    v <= 1.75 ? '#1d7a4e' : v <= 2.50 ? '#c17f00' : v <= 3.25 ? '#b83232' : '#8b1a1a'
+  );
+
+  if (remChart) remChart.destroy();
+  remChart = new Chart(document.getElementById('remChart'), {
+    type:'bar',
+    data:{
+      labels,
+      datasets:[{
+        label:'RCRI after fix',
+        data,
+        backgroundColor: tierColors,
+        borderWidth:0,
+        borderRadius:4,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`RCRI: ${ctx.raw.toFixed(3)}`}}
+      },
+      scales:{
+        x:{ticks:{font:{size:9}, maxRotation:0}},
+        y:{min:1.0, max:Math.min(4, lastResult.rcri + 0.2),
+          ticks:{font:{size:10}},
+          grid:{color:'#e8eef5'},
+        }
+      }
+    }
+  });
+}
+
+// ── Wire up scenario + remediation tabs on calculate ─────────────────
+const originalCalculate = calculate;
+
+calculate = function () {
+  originalCalculate();
+  setTimeout(() => {
+    populateSimKRISelect();
+    buildPresetGrid();
+    renderRemediation();
+    document.getElementById('scenario-no-base').style.display = 'none';
+    document.getElementById('scenario-main').style.display = 'block';
+    document.getElementById('rem-no-base').style.display = 'none';
+    document.getElementById('rem-main').style.display = 'block';
+    clearSimOverrides();
+    document.getElementById('sim-result-wrap').style.display = 'none';
+  }, 50);
+};
+
+/* ══════════════════════════════════════════════════════════════════
+   ZERO TRUST MODULE
+══════════════════════════════════════════════════════════════════ */
+
+const ZT_KRIs = [
+  {
+    id: 'ZT-01',
+    name: 'Network Micro-Segmentation Coverage (%)',
+    nist: 'NIST SP 800-207, §2.1 — Network/Environment Component',
+    pillar: 'Networks',
+    unit: '%',
+    dir: 'lower-worse',
+    thresholds: [90, 70, 50],
+    placeholder: '45',
+    description: 'Percentage of critical network segments that are micro-segmented with enforced east-west traffic controls. Measures how well the bank has moved away from flat network architecture — the primary enabler of lateral movement attacks.',
+    meanings: ['≥90% (Optimal)', '70–89% (Advanced)', '50–69% (Developing)', '<50% (Traditional)'],
+    levels: ['OPTIMAL','ADVANCED','DEVELOPING','TRADITIONAL'],
+  },
+  {
+    id: 'ZT-02',
+    name: 'Continuous Session Verification Rate (%)',
+    nist: 'NIST SP 800-207, §2.2 — Identity Component; §3.3 — Never Trust, Always Verify',
+    pillar: 'Identity',
+    unit: '%',
+    dir: 'lower-worse',
+    thresholds: [95, 75, 50],
+    placeholder: '30',
+    description: 'Percentage of active user sessions subject to continuous re-authentication or behavioural anomaly detection — beyond the initial login event. Implements the ZTA core principle: authentication is not a one-time gate but a continuous process throughout the session.',
+    meanings: ['≥95% (Optimal)', '75–94% (Advanced)', '50–74% (Developing)', '<50% (Traditional)'],
+    levels: ['OPTIMAL','ADVANCED','DEVELOPING','TRADITIONAL'],
+  },
+  {
+    id: 'ZT-03',
+    name: 'Lateral Movement Detection Time (hours)',
+    nist: 'NIST SP 800-207, §2.3 — Workload Component; CISA ZT Maturity Model v2, Visibility Pillar',
+    pillar: 'Visibility',
+    unit: 'hrs',
+    dir: 'higher-worse',
+    thresholds: [1, 4, 24],
+    placeholder: '36',
+    description: 'Average time to detect an attacker moving laterally inside the network after initial compromise. Traditional perimeter security assumes threats are outside; ZTA assumes breach and measures how fast internal movement is detected. <1 hour aligns with CISA\'s Optimal ZT maturity tier.',
+    meanings: ['<1 hr (Optimal)', '1–4 hrs (Advanced)', '4–24 hrs (Developing)', '>24 hrs (Traditional)'],
+    levels: ['OPTIMAL','ADVANCED','DEVELOPING','TRADITIONAL'],
+  },
+];
+
+const ZT_MATURITY = [
+  {stage:1, name:'Traditional', range:'All KRIs Traditional', desc:'Perimeter-based security. Flat network. Trust once, never re-verify.', color:'#8b1a1a', bg:'#fce8e8'},
+  {stage:2, name:'Developing', range:'1–2 KRIs Advanced+', desc:'Initial ZTA steps. Some segmentation. Basic behavioural monitoring.', color:'#c17f00', bg:'#fff8e6'},
+  {stage:3, name:'Advanced', range:'2–3 KRIs Advanced+', desc:'Strong segmentation. Continuous auth on most sessions. Good lateral visibility.', color:'#2a5298', bg:'#ebf3fb'},
+  {stage:4, name:'Optimal', range:'All KRIs Optimal', desc:'Full ZTA implementation per NIST SP 800-207. Continuous verify, micro-segmented, sub-1hr lateral detection.', color:'#1d7a4e', bg:'#e6f7ee'},
+];
+
+function buildZTGrid() {
+  const grid = document.getElementById('zt-kri-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  ZT_KRIs.forEach(k => {
+    const pillarColors = {Networks:'#3a6186', Identity:'#7b52a6', Visibility:'#1d7a4e'};
+    const card = document.createElement('div');
+    card.className = 'zt-card';
+    card.style.borderTopColor = pillarColors[k.pillar] || '#3a6186';
+    card.innerHTML = `
+      <div class="zt-card-id">${k.id} · <span style="color:${pillarColors[k.pillar]}">${k.pillar} Pillar</span></div>
+      <div class="zt-card-name">${k.name}</div>
+      <div class="zt-card-nist">${k.nist}</div>
+      <div class="zt-card-desc">${k.description}</div>
+      <div class="zt-input-row">
+        <span class="zt-input-label">Value (${k.unit})</span>
+        <input class="zt-input" type="number" id="zt-val-${k.id}" value="${k.placeholder}" step="any" oninput="updateZTBadge('${k.id}')">
+        <span class="rl-badge" id="zt-badge-${k.id}">—</span>
+      </div>
+      <div class="zt-thresholds">
+        <span style="color:#1d7a4e">● ${k.meanings[0]}</span>
+        <span style="color:#2a5298">● ${k.meanings[1]}</span>
+        <span style="color:#c17f00">● ${k.meanings[2]}</span>
+        <span style="color:#8b1a1a">● ${k.meanings[3]}</span>
+      </div>`;
+    grid.appendChild(card);
+    updateZTBadge(k.id);
+  });
+}
+
+function getZTScore(kri, val) {
+  const t = kri.thresholds;
+  if (kri.dir === 'higher-worse') {
+    if (val <= t[0]) return 1;
+    if (val <= t[1]) return 2;
+    if (val <= t[2]) return 3;
+    return 4;
+  } else {
+    if (val >= t[0]) return 1;
+    if (val >= t[1]) return 2;
+    if (val >= t[2]) return 3;
+    return 4;
+  }
+}
+
+const ZT_LEVEL_MAP = {1:'OPTIMAL',2:'ADVANCED',3:'DEVELOPING',4:'TRADITIONAL'};
+const ZT_LEVEL_COLORS = {OPTIMAL:{bg:'#e6f7ee',fg:'#1d7a4e'}, ADVANCED:{bg:'#ebf3fb',fg:'#2a5298'}, DEVELOPING:{bg:'#fff8e6',fg:'#c17f00'}, TRADITIONAL:{bg:'#fce8e8',fg:'#8b1a1a'}};
+
+function updateZTBadge(id) {
+  const kri = ZT_KRIs.find(k=>k.id===id);
+  if (!kri) return;
+  const val = parseFloat(document.getElementById('zt-val-'+id)?.value);
+  const el = document.getElementById('zt-badge-'+id);
+  if (isNaN(val)) { el.textContent='—'; el.className='rl-badge'; return; }
+  const s = getZTScore(kri, val);
+  const lvl = ZT_LEVEL_MAP[s];
+  const c = ZT_LEVEL_COLORS[lvl];
+  el.textContent = lvl;
+  el.style.cssText = `font-family:var(--font-mono);font-size:10px;font-weight:600;padding:3px 10px;border-radius:10px;min-width:90px;text-align:center;background:${c.bg};color:${c.fg}`;
+}
+
+function calculateZT() {
+  const scores = [];
+  ZT_KRIs.forEach(k => {
+    const val = parseFloat(document.getElementById('zt-val-'+k.id)?.value);
+    const s = isNaN(val) ? 4 : getZTScore(k, val);
+    const lvl = ZT_LEVEL_MAP[s];
+    scores.push({kri:k, val, s, lvl});
+  });
+
+  // Overall maturity: average score (1=best, 4=worst)
+  const avgScore = scores.reduce((a,b)=>a+b.s,0) / scores.length;
+  const optimalCount = scores.filter(x=>x.s===1).length;
+  const advancedPlusCount = scores.filter(x=>x.s<=2).length;
+
+  let maturityStage;
+  if (scores.every(x=>x.s===1)) maturityStage = 4;
+  else if (advancedPlusCount >= 2) maturityStage = 3;
+  else if (advancedPlusCount >= 1) maturityStage = 2;
+  else maturityStage = 1;
+
+  const stage = ZT_MATURITY[maturityStage-1];
+
+  document.getElementById('zt-result-wrap').style.display = 'block';
+
+  // Score display (invert: 1=best so display as 4-avgScore+1 for intuitive high=good)
+  const displayScore = (5 - avgScore).toFixed(2);
+  document.getElementById('zt-score').textContent = displayScore;
+  document.getElementById('zt-score').style.color = stage.color;
+  document.getElementById('zt-maturity-label').textContent = `Stage ${maturityStage} — ${stage.name}`;
+  document.getElementById('zt-maturity-label').style.color = stage.color;
+  document.getElementById('zt-meta').textContent = `Avg raw score: ${avgScore.toFixed(2)} · ${optimalCount}/3 KRIs at Optimal · Scored per NIST SP 800-207`;
+
+  const gaugeW = Math.min(100, ((maturityStage-1)/3)*100);
+  document.getElementById('zt-gauge').style.width = gaugeW + '%';
+
+  // Pillars
+  document.getElementById('zt-pillars').innerHTML = scores.map(x=>{
+    const c = ZT_LEVEL_COLORS[x.lvl];
+    return `<div class="zt-pillar" style="border-top:3px solid ${c.fg}">
+      <div class="pv" style="color:${c.fg}">${x.lvl.slice(0,3)}</div>
+      <div class="pk">${x.kri.pillar}</div>
+    </div>`;
+  }).join('');
+
+  // Maturity stages
+  document.getElementById('zt-maturity-stages').innerHTML = ZT_MATURITY.map((st,i)=>{
+    const isActive = st.stage === maturityStage;
+    return `<div class="zt-stage ${isActive?'active-stage':''}" style="${isActive?'border-top:3px solid '+st.color:''}">
+      <div class="stg-num">Stage ${st.stage}</div>
+      <div class="stg-name" style="${isActive?'color:'+st.color:''}">${st.name}</div>
+      <div class="stg-desc">${st.desc}</div>
+    </div>`;
+  }).join('');
+
+  // ZT breakdown table
+  const tbody = document.getElementById('zt-tbody');
+  tbody.innerHTML = '';
+  scores.forEach(x => {
+    const c = ZT_LEVEL_COLORS[x.lvl];
+    const gap = x.s > 1 ? `Move to Optimal: ${x.kri.meanings[0]}` : '✓ At Optimal';
+    const gapColor = x.s > 1 ? '#b83232' : '#1d7a4e';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="mono" style="color:var(--sky);font-weight:600">${x.kri.id}</td>
+      <td style="font-weight:600;font-size:11px">${x.kri.name}</td>
+      <td style="font-size:10px;color:var(--mid);font-family:var(--font-mono)">${x.kri.nist}</td>
+      <td class="mono">${isNaN(x.val)?'—':x.val+' '+x.kri.unit}</td>
+      <td class="mono" style="font-weight:700;color:${c.fg}">${x.s}</td>
+      <td><span style="background:${c.bg};color:${c.fg};font-family:var(--font-mono);font-size:10px;font-weight:600;padding:2px 10px;border-radius:10px;white-space:nowrap">${x.lvl}</span></td>
+      <td style="font-size:10px;color:${gapColor};font-weight:600">${gap}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// Initialise ZT grid on page load
+buildZTGrid();
+
+// Update showTab to handle zerotrust
+const _origShowTab = showTab;
+showTab = function(tab) {
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const el = document.getElementById('tab-'+tab);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>{
+    const t = b.textContent.toLowerCase();
+    if(
+      (tab==='input' && t.includes('kri input')) ||
+      (tab==='results' && t.includes('risk score')) ||
+      (tab==='scenario' && t.includes('scenario')) ||
+      (tab==='remediation' && t.includes('remediation')) ||
+      (tab==='zerotrust' && t.includes('zero trust')) ||
+      (tab==='compliance' && t.includes('compliance')) ||
+      (tab==='gaps' && t.includes('gap')) ||
+      (tab==='export' && t.includes('export'))
+    ) b.classList.add('active');
+  });
+};
+</script>
+
+</body>
+</html>
